@@ -1,7 +1,6 @@
 # Controles
 
-**Estado (28-12-2026):** programados. Comprobados 🖥️ en PC con botones de Vita simulados: menú del título y tutorial completo (correr, saltar, agacharse, salto de pared, gancho, golpear, volar al enemigo, especiales, carga, lanzar, escudo y salir con START).
-Sin probar: pantalla táctil, panel trasero, giro, pausa con guardado, y todo lo demás en una consola. Sin programar: las ayudas de puntería.
+**Estado (28-12-2026):** programados y comprobados 🖥️ en PC con botones, toques, gestos y giro simulados: menús, tutorial, pausa con guardado, «Continue», Game Over, Records, final y los tres personajes. En una consola no se ha probado nada.
 
 Los textos, avisos y dibujos del juego ya nombran los botones de la Vita (`src/vita_textos.cpp`). Se revisaron los 195 textos hablados: ninguno menciona teclado, ratón ni clic. Los créditos conservan el agradecimiento del autor a «The Computer Mouse».
 
@@ -28,18 +27,19 @@ El original se juega con teclado y ratón. Los controles de la Vita producen **l
 | R o □ | Golpear; mantener para cargar |
 | L | Escudo |
 | ○ + dirección | Movimiento especial hacia ese lado |
-| △ | Movimiento especial hacia arriba |
+| △ | Movimiento especial hacia arriba. **Con Almond, recargar** (en el original hay que llevar la mira al borde de abajo, y también vale) |
 | L + R a la vez | Saltar el diálogo |
 | START | Pausa; en el tutorial, salir |
-| ○ en pausa | Guardar y salir |
+| ○ en pausa | Preguntar si guardar y salir. La mira empieza en «No»; otra vez ○ también es «No» |
 | SELECT | Opciones del port (MODS) |
 | **Tocar la pantalla** | La mira va ahí y golpea: tocar un enemigo es volar hacia él. Mantener carga; soltar lanza |
 | **Panel trasero, deslizar** izquierda/derecha/arriba | Movimientos especiales, sin soltar los sticks |
 | **Giro de la consola** | Ajuste fino de la mira. Apagado al principio; se enciende en MODS |
 
-## Ayudas de puntería (sin programar; se podrán apagar)
-- La mira frena un poco al pasar sobre un enemigo o un gancho.
-- Un toque cerca de un enemigo cuenta como tocarlo: en pantalla son pequeños.
+## Ayudas de puntería (encendidas; se apagan en MODS)
+- La mira frena a casi la mitad cuando está a menos de 6 puntos de un enemigo o un gancho.
+- Un golpe o un toque a menos de 14 puntos de su borde va al blanco.
+- El golpe sale 2 pasos (0,03 s) después de recolocar la mira: el juego necesita verla ya encima para agarrarse a un gancho.
 
 ## Menús
 Cruceta para ir de opción en opción y ✕ para aceptar, o tocar directamente.

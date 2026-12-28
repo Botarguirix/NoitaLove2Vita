@@ -7,6 +7,12 @@
 - Textos y dibujos: `NL2_IMAGENES=work/imagenes.bin` vuelca imágenes y escribe todos los textos con `[texto]`.
 - Música: `NL2_MUSICA=work/musica` guarda 60 s de cada canción en WAV; `NL2_SOLO=,2,5,` elige cuáles. Detalles en [MUSICA](MUSICA.md).
 - Nivel 1 hasta la calle: `--escena 4 --pasos 2600`, ✕ cada 60 pasos del 200 al 500 y `620:der:1900`.
+- **Niveles con jugador automático:** `N=16 T=400 bash tools/niveles.sh ETIQUETA PASOS "4 5 6" --empuja 400 --glob 22=2,24=0`. Escenas: 4 a 9 son los niveles 1 a 6, 10 el final, 11 nivel superado, 12 Game Over, 13 final y créditos, 14 Records.
+  - `--glob`: 9 nivel (0 a 6), 17 dificultad, 19 continuaciones, 22 punto de control (el nivel 1 solo tiene 0 y 1), 24 personaje (0 Xoda, 1 Rilo, 3 Almond).
+  - `--empuja N`: tras N pasos sin avanzar lo lleva por el camino libre y ayuda contra los jefes; lo anota.
+  - `NL2_META=5670,1290,6000,1300`: metas a mano; hacen falta en la bajada del nivel 6 (punto 2). `NL2_MAPA=1` dibuja los huecos en el registro.
+- Táctil, panel trasero, stick y giro: `--mando 600:toque:480:180:5,700:atras:4:0,800:giro:-1000:500:60 --mods 2,1` (giro, ayuda). `NL2_OPCIONES=1` anota dónde está la mira y las opciones en cada foto.
+- `EXE=ruta`: usar otra copia del programa mientras se compila.
 - `--diag`: prueba el dibujo por partes.
 
 ## Trampas
