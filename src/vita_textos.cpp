@@ -59,7 +59,7 @@ static void boton(Lam& l,int x,int y,char s,Px aro,Px tinta){ static const uint1
 void vitaImagen(int h,Imagen& im){ if(original()||im.px.size()!=(size_t)im.w*im.h*4) return; Lam l(im);
     switch(h){
     case 2004: pausa(l,XODA,14,47); break; case 3080: pausa(l,RILO,13,47); break; case 3218: pausa(l,NAVE,8,47); break; case 3372: pausa(l,ALMOND,10,47); break;
-    case 124: { Px a=l.moda(16,2,25,14); l.caja(15,0,im.w,im.h,0); boton(l,15,2,1,a,BLANCO); break; }                      // seguir el dialogo
+    case 113: case 124: { Px a=l.moda(16,2,25,14); l.caja(15,0,im.w,im.h,0); boton(l,15,2,1,a,BLANCO); break; }                      // seguir el dialogo
     case 158: case 159: { Px a=l.moda(0,3,22,14); l.caja(0,0,im.w,im.h,0); const int w=im.w; l.caja(1,3,w-1,15,a); l.caja(0,4,w,14,a); centra(l,0,w,5,h==158?"SKIP":"L + R",h==158?BLANCO:0xff50ffff,0,false,1); break; }
     case 2041: { int y=im.h/2,x0=0,x1=0; Px f=0; for(int x=0;x<im.w;x++) if(l.de(x,y)>>24){ if(!x1) x0=x; x1=x+1; } f=l.moda(x0+4,3,x1-4,im.h-3); l.caja(x0+5,3,x1-5,im.h-3,f); centra(l,x0,x1,(im.h-7)/2,"Press Any Button",BLANCO,0xff301810,true,1); break; }
     case 2908: l.caja(0,0,im.w,im.h,0); centra(l,0,im.w,0, EQ " TWICE",BLANCO,0,false); break;

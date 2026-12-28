@@ -5,6 +5,8 @@
 - Tutorial entero solo con botones de Vita: `--escena 2 --pasos 5000 --piloto`. Bien si llega a la lección 3000 y vuelve a la escena 1.
 - Menú: `--guion 100:x:4,400:x:4,560:aba:4,590:aba:4`.
 - Textos y dibujos: `NL2_IMAGENES=work/imagenes.bin` vuelca imágenes y escribe todos los textos con `[texto]`.
+- Música: `NL2_MUSICA=work/musica` guarda 60 s de cada canción en WAV; `NL2_SOLO=,2,5,` elige cuáles. Detalles en [MUSICA](MUSICA.md).
+- Nivel 1 hasta la calle: `--escena 4 --pasos 2600`, ✕ cada 60 pasos del 200 al 500 y `620:der:1900`.
 - `--diag`: prueba el dibujo por partes.
 
 ## Trampas

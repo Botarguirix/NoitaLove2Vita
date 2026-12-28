@@ -41,7 +41,9 @@ void extAcc(int t,int n,Obj* o,const Ex* const* p,int np){ auto T=[&](int i){ re
     case 34: if(n==93){ auto* e=(ExtMatriz*)o->ext; int v=E(0),i=E(1)-(e->base1?1:0); if(i>=0&&i<65536){ if(i>=(int)e->v.size()) e->v.resize(i+1,0); e->v[i]=v; } return; } break;
     case 35: { auto* e=(ExtLetras*)o->ext; switch(n){ case 80: e->txt=T(0); return; case 140: e->x=E(0); return; case 143: e->sy=E(0); return; case 144: e->w=E(0); return; } break; }
     case 36: switch(n){ case 80: { std::string k=llave(evExp(p[0])); int v=E(1); if(!k.empty()) claves[k]=v; return; } case 82: claves.erase(llave(evExp(p[0]))); return; case 88: guardaClaves(rutaEscribe(T(0))); return; case 89: if(!cargaClaves(rutaLee(T(0)))) plat::registro("[partida] aun no hay %s\n",relativa(T(0)).c_str()); return; case 106: case 107: return; } break;
-    case 38: switch(n){ case 83: case 85: case 101: case 102: return; case 87: modCarga(E(0)); return; case 82: return; case 91: modToca(); return; case 92: modPara(); return; case 93: modFunde(E(1)); return; case 95: modVol(E(1)); return; } break;
+    case 38: switch(n){ case 83: case 85: return; case 101: if(!E(0)) modRepite(true); return; case 102: if(!E(0)) modRepite(false); return; case 87: modCarga(E(0),E(1)); return; case 82: if(!E(1)) modPista(E(0)); return;
+        // El juego usa solo la pista 0; alguna orden lleva otra por descuido (30, 70) y el original no hacia nada
+        case 91: if(!E(0)) modToca(); return; case 92: if(!E(0)) modPara(); return; case 93: if(!E(0)) modFunde(E(1)); return; case 95: if(!E(0)) modVol(E(1)); return; } break;
     case 39: case 41: if(n==81){ int x=E(0),y=E(1); M.pon(o,x,y); return; } break;
     case 40: if(n==95){ sensRaton=E(0); return; } break;
     case 42: { int v=E(0); if(n==80) M.ent.ratX=std::max(0,std::min(M.ventW-1,v)); else if(n==81) M.ent.ratY=std::max(0,std::min(M.ventH-1,v)); else break; return; } }

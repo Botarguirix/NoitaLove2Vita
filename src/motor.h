@@ -57,7 +57,7 @@ struct Ext { int tipo=0; virtual ~Ext(){} };
 struct ExtMatriz : Ext { bool base1=false; std::vector<int32_t> v; }; struct ExtCaja : Ext { int modo=0,img=-1; };   // KcArray y las cajas de fondo (0 arriba a la izquierda, 1 centrada, 2 en mosaico)
 struct Glifo { int16_t x,y,sx,sy,w,h; }; struct ExtLetras : Ext { U16 txt; int cw=8,ch=8,ex=0,ey=0,iw=8,ox=0,oy=0,fl=0,tab=0,img=-1,mar[4]={0,0,0,0},ali=0,alv=0,col=1,nl=0; int16_t pos[256]; int x=0,y=0,sx=0,sy=0,w=0,h=0; uint8_t c=0; std::vector<Glifo> dib; };   // letras dibujadas desde una imagen
 extern int sensRaton; void extLetras();
-void modAbre(const std::string& ruta); void modCarga(int n); void modToca(); void modPara(); void modFunde(int ms); void modVol(int v); int modVolDe(); bool modSuena(); void modMezcla(float* z,int n); std::string modEstado();   // wgm.cpp: musica
+void modAbre(const std::string& ruta); void modCarga(int n,int hueco); void modPista(int hueco); void modRepite(bool r); void modPrueba(const std::string& dir,int seg); void modToca(); void modPara(); void modFunde(int ms); void modVol(int v); int modVolDe(); bool modSuena(); void modMezcla(float* z,int n,float ajuste); std::string modEstado();   // wgm.cpp: musica
 void extCrea(Obj* o); bool extCond(int tipo,int n,Obj* o,const Ex* const* p,int np,int ol2); void extAcc(int tipo,int n,Obj* o,const Ex* const* p,int np); Num extExp(int tipo,int n,Obj* o,const Num* a);
 int extAridad(int tipo,int n); double selValor(Obj* o,int i); bool extCaptura(); std::string rutaLee(const U16& s); std::string rutaEscribe(const U16& s); int teclaDe(const std::string& s);
 // son.cpp

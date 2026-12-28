@@ -29,7 +29,7 @@ static void mezcla(int16_t* o,int n){ static std::vector<float> z; double t0=pla
                 for(;i<n&&x>=seg&&x<tope;i++,x+=paso,g+=dv){ const int16_t* q=d+(size_t)(p.n-1)*p.ch; z[i*2]+=q[0]*g; z[i*2+1]+=q[p.ch-1]*g; } }   // la ultima muestra no tiene siguiente
             c.pos=x/4294967296.0; }
         c.vi=v; if(!c.vivo) c.p=nullptr; } }
-    modMezcla(z.data(),n); aEnteros(z.data(),o,n*2); tMez+=plat::segundos()-t0; nMez++; }
+    modMezcla(z.data(),n,aM); aEnteros(z.data(),o,n*2); tMez+=plat::segundos()-t0; nMez++; }
 static void para(Canal& c){ c.p=nullptr; c.vivo=false; c.h=-1; }
 static Canal* elige(int canal){ if(canal>0) return canal<=NC?&C[canal-1]:nullptr; for(int i=0;i<NC;i++) if(!C[i].vivo) return &C[i]; return nullptr; }
 static void pone(Canal& c,int veces){ c.pos=0; c.oido=0; c.inf=veces<=0; c.quedan=veces; c.pausa=false; c.frec=0; c.vi=-1; c.vivo=true; }
@@ -49,5 +49,5 @@ bool sonSuena(int h){ for(auto& c:C) if(c.h==h&&viva(c)) return true; return fal
 int sonPos(int c){ CANAL(c) return 0; Canal& k=C[c-1]; return k.vivo&&k.p?(int)(k.pos*1000/std::max(1,k.p->hz)):0; } int sonDur(int c){ CANAL(c) return 0; Canal& k=C[c-1]; return k.vivo&&k.p?(int)(k.p->n*1000/std::max(1,k.p->hz)):0; }
 void sonArchivo(const U16&,int,int){}
 int sonFrecDe(int h){ std::lock_guard<plat::Cerrojo> q(mu); int f=0; for(auto& c:C) if(c.vivo&&c.h==h){ f=c.frec?c.frec:c.p?c.p->hz:0; break; } if(!f){ auto i=cache.find(h); if(i!=cache.end()) f=i->second->hz; } return f?f:44100; } void sonPausaMuestra(int h,bool p){ std::lock_guard<plat::Cerrojo> q(mu); for(auto& c:C) if(c.vivo&&c.h==h) c.pausa=p; }
-int sonVolDe(int h){ std::lock_guard<plat::Cerrojo> q(mu); auto i=volM.find(h); return i==volM.end()?100:i->second; } void sonAjuste(float m,float e){ std::lock_guard<plat::Cerrojo> q(mu); aM=m; aE=e; (void)aM; }
-std::string sonEstado(){ std::lock_guard<plat::Cerrojo> q(mu); int v=0; for(auto& c:C) v+=c.vivo; char b[120]; snprintf(b,120,"%d canales, %.2f ms por mezcla, %.1f MiB de efectos",v,nMez?tMez*1000/nMez:0.,enC/1048576.); tMez=0; nMez=0; return b; }
+int sonVolDe(int h){ std::lock_guard<plat::Cerrojo> q(mu); auto i=volM.find(h); return i==volM.end()?100:i->second; } void sonAjuste(float m,float e){ std::lock_guard<plat::Cerrojo> q(mu); aM=m; aE=e; }
+std::string sonEstado(){ std::lock_guard<plat::Cerrojo> q(mu); int v=0; for(auto& c:C) v+=c.vivo; char b[120]; snprintf(b,120,"%d canales, %.2f ms por mezcla, %.1f MiB de efectos",v,nMez?tMez*1000/nMez:0.,enC/1048576.); tMez=0; nMez=0; return b+(", "+modEstado()); }

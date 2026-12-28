@@ -32,7 +32,7 @@ int main(int n,char** a){ std::vector<std::string> ar; for(int i=1;i<n;i++) ar.p
         plat::cerrar(); return 0; }
 #endif
     if(resumen){ int im=0,mal=0,so=0,sm=0,es=0; for(int i=0;i<M.ccn.nImagenes();i++) if(M.ccn.medida(i).w){ Imagen q; if(M.ccn.imagen(i,q)&&q.px.size()==(size_t)q.w*q.h*4) im++; else mal++; } for(int i=0;i<M.ccn.nSonidos();i++) if(M.ccn.haySonido(i)){ Sonido q; if(M.ccn.sonido(i,q)&&!q.pcm.empty()) so++; else sm++; } for(int i=0;i<M.ccn.nCuadros;i++){ Cuadro c; if(M.ccn.cuadro(i,c)) es++; } plat::registro("[resumen] escenas %d, imagenes %d (mal %d), sonidos %d (mal %d)\n",es,im,mal,so,sm); plat::cerrar(); return 0; }
-    dibInicia(); modsInicia(); modAbre(M.dirDatos+"nl2.wgm"); if(!rapido) sonInicia(); else if(mudo) sonMudo(); if(!salida.empty()&&!fotos.empty()) plat::carpeta(salida); if(!M.entra(esc0)) return 1;
+    dibInicia(); modsInicia(); modAbre(M.dirDatos+"nl2.wgm"); if(const char* c=getenv("NL2_MUSICA")){ modPrueba(c,60); plat::cerrar(); return 0; } if(!rapido) sonInicia(); else if(mudo) sonMudo(); if(!salida.empty()&&!fotos.empty()) plat::carpeta(salida); if(!M.entra(esc0)) return 1;
     // La logica va siempre a 60 pasos por segundo; si un cuadro llega tarde se dan los pasos que falten sin dibujarlos
     plat::Mando m; double lg=0,db=0,pr=0,pl=0,pd=0,reloj=plat::segundos(),tv=reloj; int c=0,cd=0,sinDib=0; double fps=60,msm=0; uint32_t sel=0; int largos=0;
     for(uint32_t t=0;!pasos||t<pasos;t++){ if(!plat::cuadro(m)) break; uint32_t ex=0; for(auto& g:guion) if(t>=g.ini&&t<g.fin) ex|=g.b; uint32_t tot=m.b|ex|(m.lx<-.5f?plat::IZQ:0)|(m.lx>.5f?plat::DER:0)|(m.ly<-.6f?plat::ARR:0)|(m.ly>.5f?plat::ABA:0),pu=tot&~sel; sel=tot; double a0=plat::segundos();
