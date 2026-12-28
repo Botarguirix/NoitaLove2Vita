@@ -2,6 +2,9 @@
 #include <vitaGL.h>
 #include <psp2/ctrl.h>
 #include <psp2/touch.h>
+#include <psp2/motion.h>
+#include <cmath>
+#include <cstdlib>
 #include <psp2/display.h>
 #include <psp2/kernel/clib.h>
 #include <psp2/audioout.h>
@@ -16,7 +19,7 @@
 #include <cstring>
 #include <vector>
 #ifndef CARPETA
-#define CARPETA "ux0:data/pharaorebirth"
+#define CARPETA "ux0:data/noitulove2"
 #endif
 int _newlib_heap_size_user=96*1024*1024; unsigned int sceUserMainThreadStackSize=4*1024*1024;
 // fopen no es seguro entre hilos en este SDK (la busca de un FILE libre no lleva candado): se envuelve con --wrap=__sfp (leccion de SeaSaltVita)
@@ -51,14 +54,17 @@ bool iniciar(const char*){ principal=sceKernelGetThreadId(); { SceUID v=sceKerne
     SceIoStat st; if(sceIoGetstat("ur0:data/libshacccg.suprx",&st)<0 && sceIoGetstat("ur0:data/external/libshacccg.suprx",&st)<0) registro("[aviso] falta ur0:data/libshacccg.suprx\n");
     sceTouchSetSamplingState(SCE_TOUCH_PORT_FRONT,SCE_TOUCH_SAMPLING_STATE_START); sceTouchSetSamplingState(SCE_TOUCH_PORT_BACK,SCE_TOUCH_SAMPLING_STATE_START);
     sceCtrlSetSamplingMode(SCE_CTRL_MODE_ANALOG_WIDE); vglSetupRenderTargetScenesNum(1,4); /* mas escenas por cuadro en superficies (Momodora: ~10 ms menos de espera) */ vglInitExtended(0,960,544,8*1024*1024,SCE_GXM_MULTISAMPLE_NONE); vglWaitVblankStart(GL_TRUE);
+    for(int i=0;i<3;i++){ glClearColor(0,0,0,1); glClear(GL_COLOR_BUFFER_BIT); glViewport(0,0,960,544); vglSwapBuffers(GL_FALSE); }   // quita el logo de vitaGL antes de crear sombreadores
     glViewport(0,0,960,544); glBase(); return true;
 }
-bool cuadro(Mando& m){
+bool conGiro=false; bool cuadro(Mando& m){
     SceCtrlData c{}; sceCtrlPeekBufferPositive(0,&c,1); uint32_t b=0;
     static const uint32_t t[][2]={{SCE_CTRL_UP,ARR},{SCE_CTRL_DOWN,ABA},{SCE_CTRL_LEFT,IZQ},{SCE_CTRL_RIGHT,DER},{SCE_CTRL_CROSS,CRUZ},{SCE_CTRL_CIRCLE,CIRC},{SCE_CTRL_SQUARE,CUAD},{SCE_CTRL_TRIANGLE,TRI},{SCE_CTRL_LTRIGGER,BOT_L},{SCE_CTRL_RTRIGGER,BOT_R},{SCE_CTRL_START,START},{SCE_CTRL_SELECT,SELECT}};
     for(auto& x:t) if(c.buttons&x[0]) b|=x[1];
     for(int p=0;p<2;p++) if(tactil&(1<<p)){ SceTouchData d{}; sceTouchPeek(p?SCE_TOUCH_PORT_BACK:SCE_TOUCH_PORT_FRONT,&d,1); for(unsigned i=0;i<d.reportNum;i++){ int x=d.report[i].x,y=d.report[i].y; if(p&&soloArriba&&(y<40||y>=420||x<120||x>=1800||(x>=820&&x<1100))) continue; b|=x<960?GAT_L:GAT_R; } }
     m.mb=0; if(!(tactil&1)){ SceTouchData d{}; sceTouchPeek(SCE_TOUCH_PORT_FRONT,&d,1); if(d.reportNum){ m.mx=d.report[0].x/2.f; m.my=d.report[0].y/2.f; m.mb=1; } }
+    m.gesto=0; { static int ini=-1,x0=0,y0=0; static bool hecho=false; SceTouchData d{}; sceTouchPeek(SCE_TOUCH_PORT_BACK,&d,1); if(!d.reportNum) ini=-1; else { int x=d.report[0].x,y=d.report[0].y; if(ini!=d.report[0].id){ ini=d.report[0].id; x0=x; y0=y; hecho=false; } else if(!hecho){ int dx=x-x0,dy=y-y0; if(abs(dx)>260&&abs(dx)>abs(dy)){ m.gesto=dx<0?IZQ:DER; hecho=true; } else if(abs(dy)>200&&abs(dy)>abs(dx)){ m.gesto=dy<0?ARR:ABA; hecho=true; } } } }   // un tiron largo; los dedos apoyados no cuentan
+    m.gx=m.gy=0; { static bool mide=false; if(conGiro!=mide){ mide=conGiro; if(mide) sceMotionStartSampling(); else sceMotionStopSampling(); } if(mide){ SceMotionState s{}; if(sceMotionGetState(&s)>=0){ const float g=57.29578f/60; float a=s.angularVelocity.x*g,b=s.angularVelocity.y*g; if(fabsf(a)>.02f) m.gx=a; if(fabsf(b)>.02f) m.gy=b; } } }
     auto e=[](uint8_t v){ return (v-127.5f)/127.5f; }; m.lx=e(c.lx); m.ly=e(c.ly); m.rx=e(c.rx); m.ry=e(c.ry);
     m.pulsado=b&~m.b; m.b=b; return true;
 }

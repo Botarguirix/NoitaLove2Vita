@@ -56,7 +56,7 @@ Obj* Motor::crea(int oi,const Inst* in,int x,int y,int dir,int capa,bool ini){ i
     o->dir=dir>=0?dir&31:f->dirIni?dirAzar(f->dirIni):0;   // sin direcciones marcadas empieza en 0
     if(o->tipo==2&&f->mov.tipo==4){ o->mTipo=4; o->mVel=f->mov.vel; o->mVel8=o->mVel<<8; o->mDec=f->mov.dec; if(!f->mov.anda) parar(o); }
     if(o->tipo==2){ if(f->anim.size()>3&&f->anim[3]) o->fAn=4; anima(o,false); }
-    else if(o->tipo==3||o->tipo==7){ int s=f->pSis; if(s&&(size_t)s+14<=f->prop.size()){ const uint8_t* p=&f->prop[s]; o->tw=o->w=rS32(p+4); o->th=o->h=rS32(p+8); if(o->tipo==3&&rS32(p+12)>0){ const uint8_t* q=p+rS32(p+16); o->fuente=rU16(q); o->color=rU32(q+4)&0xffffff; o->txt=cad(q+8,f->prop.data()+f->prop.size()-q-8); o->parr=0; } } }
+    else if(o->tipo==3||o->tipo==7){ int s=f->pSis; if(s&&(size_t)s+14<=f->prop.size()){ const uint8_t* p=&f->prop[s]; o->tw=o->w=rS32(p+4); o->th=o->h=rS32(p+8); if(o->tipo==3&&rS32(p+12)>0){ const uint8_t* q=p+rS32(p+16); o->fuente=rU16(q); o->color=rU32(q+4)&0xffffff; o->txt=cad(q+8,f->prop.data()+f->prop.size()-q-8); vitaTexto(o->txt); o->parr=0; } } }
     if(o->tipo==7&&f->pCnt&&(size_t)f->pCnt+14<=f->prop.size()){ const uint8_t* p=&f->prop[f->pCnt]; o->cnt=Num((int)rS32(p+2)); o->cmin=rS32(p+6); o->cmax=rS32(p+10); }
     if(o->tipo>=32) extCrea(o);
     if(f->oe&0x200) zPon(o,true); else if(f->oe&0x82) alFondo[o->capa].push_back(o); return o; }

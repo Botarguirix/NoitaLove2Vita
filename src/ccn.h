@@ -48,4 +48,5 @@ private:
     bool lee(uint32_t off,void* d,uint32_t n); std::vector<Bloque> lista(uint32_t q,uint32_t fin,bool uno=false); Bytes datos(const Bloque& b); void objeto(const std::vector<Bloque>& L);
 };
 std::string utf8(const U16& s); U16 u16(const std::string& s);
+void vitaTexto(U16& t); struct Imagen; void vitaImagen(int h,Imagen& im);   // rotulos con los botones de la Vita (vita_textos.cpp)
 U16 cad(const uint8_t* p,size_t max);   // texto ANSI (Windows-1252) terminado en 0

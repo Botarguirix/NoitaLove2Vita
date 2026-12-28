@@ -4,10 +4,10 @@
 #include <string>
 namespace plat {
 enum Boton : uint32_t { ARR=1, ABA=2, IZQ=4, DER=8, CRUZ=16, CIRC=32, CUAD=64, TRI=128, BOT_L=256, BOT_R=512, START=1024, SELECT=2048, GAT_L=4096, GAT_R=8192 };
-struct Mando { uint32_t b=0, pulsado=0; float lx=0, ly=0, rx=0, ry=0; float mx=480, my=272; uint32_t mb=0; };   // raton en 960x544; en la Vita, el panel delantero
+struct Mando { uint32_t b=0, pulsado=0; float lx=0, ly=0, rx=0, ry=0; float mx=480, my=272; uint32_t mb=0; int gesto=0; float gx=0,gy=0; };   // gesto: tiron en el panel trasero (ARR, IZQ, DER o ABA, un solo paso); gx, gy: giro de la consola en grados. mx, my: raton en 960x544; en la Vita, el panel delantero
 struct Vert { float x,y,u,v; uint8_t r,g,b,a; };
 bool iniciar(const char* titulo);
-bool cuadro(Mando& m);                      // lee entrada; false = salir
+extern bool conGiro; bool cuadro(Mando& m);                      // lee entrada; false = salir
 void presentar();
 void cerrar();
 void sinEspera();                           // pruebas: sin esperar a la pantalla

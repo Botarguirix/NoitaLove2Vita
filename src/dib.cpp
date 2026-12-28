@@ -94,7 +94,7 @@ static const Tex* tex(int img,bool entera=false){ if(img<0) return nullptr; int 
     double t0=plat::segundos(); vacia(); PiezaP p; if(entera){ p.reset(new Pieza); Imagen im; if(M.ccn.imagen(img,im)&&im.w&&im.h){ p->w=p->rw=p->tw=im.w; p->h=p->rh=p->th=im.h; p->fmt=2; p->px.swap(im.px); } } else p=imgPieza(img); Tex* t=mete(k,*p,cuadroN,true); suelta(); tSub+=plat::segundos()-t0; tarde++; return t&&t->id?t:nullptr; }
 // ---- lienzos de 320x240
 struct Lienzo { GLuint t=0,f=0; }; static Lienzo esc[2],foto; static int cual=0; static Lienzo* dest=nullptr; static GLuint blanca; static bool hayFoto=false;
-static void hazLienzo(Lienzo& l,bool suave){ l.t=hazTex(320,240,nullptr,suave); glGenFramebuffers(1,&l.f); glBindFramebuffer(GL_FRAMEBUFFER,l.f); glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,l.t,0); if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE) registro("[gl] lienzo incompleto\n"); glViewport(0,0,320,240); glClearColor(0,0,0,1); glClear(GL_COLOR_BUFFER_BIT); }
+static void hazLienzo(Lienzo& l,bool suave,int w=320,int h=240){ l.t=hazTex(w,h,nullptr,suave); glGenFramebuffers(1,&l.f); glBindFramebuffer(GL_FRAMEBUFFER,l.f); glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,l.t,0); if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE) registro("[gl] lienzo incompleto\n"); glViewport(0,0,w,h); glClearColor(0,0,0,1); glClear(GL_COLOR_BUFFER_BIT); }
 static std::vector<Vert> vs; static GLuint tAct=0,tBg=0; static int pAct=0; static float upAct[4],urAct[4]; static int nLlam=0,nVert=0;
 static void vacia(){ if(vs.empty()) return; Prog& p=pr[pAct]; if(prAct!=pAct){ glUseProgram(p.id); prAct=pAct; } glUniform4fv(p.esc,1,escAct); if(p.p>=0) glUniform4fv(p.p,1,upAct); if(p.r>=0){ glUniform4fv(p.r,1,urAct); glActiveTexture(GL_TEXTURE1); glBindTexture(GL_TEXTURE_2D,tBg); glActiveTexture(GL_TEXTURE0); }
     glBindTexture(GL_TEXTURE_2D,tAct); glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,sizeof(Vert),&vs[0].x); glVertexAttribPointer(1,4,GL_UNSIGNED_BYTE,GL_TRUE,sizeof(Vert),&vs[0].r); glVertexAttribPointer(2,2,GL_FLOAT,GL_FALSE,sizeof(Vert),&vs[0].u); glDrawArrays(GL_TRIANGLES,0,(GLsizei)vs.size()); nLlam++; nVert+=(int)vs.size(); vs.clear(); }
@@ -259,11 +259,22 @@ void dibRemata(double fps,double ms){ modsDibuja(fps,ms); vacia();
 #endif
 }
 std::string dibEstado(){ char b[260]; snprintf(b,260,"%d llamadas, %d vertices, %d texturas %.1f MiB (max %.1f), %d subidas (%d tarde) en %.1f ms",nLlam,nVert,(int)texs.size(),vram/1048576.,vramMax/1048576.,subidas,tarde,tSub*1000); subidas=tarde=0; tSub=0; return b; }
+// --diag: mira por partes donde se pierde el dibujo (solo pruebas)
+void dibDiag(){ static Lienzo g; if(!g.t) hazLienzo(g,false,960,544);
+    auto mira=[&](const char* q,int w,int h){ vacia(); glFinish(); Bytes b((size_t)w*h*4); glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,b.data()); int n=0; for(int i=0;i<w*h;i++) if(b[i*4]|b[i*4+1]|b[i*4+2]) n++; const uint8_t* c=&b[((size_t)(h/2)*w+w/2)*4]; registro("[diag] %s: %d de %d con color, centro %d %d %d, gl %x\n",q,n,w*h,c[0],c[1],c[2],(unsigned)glGetError()); };
+    auto liso=[&](Lienzo* l,float r,float gr,float az){ hacia(l); glClearColor(r,gr,az,1); glClear(GL_COLOR_BUFFER_BIT); }; auto al=[&](Lienzo* d,GLuint t,int prog){ vacia(); dest=d; glBindFramebuffer(GL_FRAMEBUFFER,d?d->f:0); glViewport(0,0,960,544); escAct[0]=2/960.f; escAct[1]=-2/544.f; escAct[2]=-1; escAct[3]=1; usa(t,prog); upAct[0]=320; upAct[1]=240; upAct[2]=.28f; upAct[3]=2.27f; rect(0,0,960,544,0,0,1,1,{255,255,255,255}); vacia(); };
+    for(int v=1;v<=2;v++){ registro("[diag] vuelta %d\n",v); liso(&esc[0],0,0,1); al(&g,esc[0].t,P_BASE); mira("grande con lienzo azul, sin leerlo",960,544); al(&g,esc[0].t,P_NIT); mira("  otra vez, nitido",960,544); al(&g,blanca,P_BASE); mira("  grande blanco",960,544);
+        liso(&esc[0],0,1,0); al(&g,esc[0].t,P_BASE); al(&g,esc[0].t,P_BASE); mira("grande con lienzo verde",960,544); al(nullptr,esc[0].t,P_BASE); mira("pantalla con lienzo verde",960,544); al(nullptr,blanca,P_BASE); mira("pantalla blanca",960,544);
+        hacia(&esc[0]); mira("lienzo leido",320,240); liso(&esc[0],1,0,0); al(&g,esc[0].t,P_BASE); mira("grande con lienzo rojo tras leerlo",960,544); }
+    dibCuadro(); hacia(&esc[cual]); mira("lienzo del juego",320,240); dibCuadro(); hacia(&esc[cual]); mira("lienzo del juego otra vez",320,240); hacia(nullptr); }
 void dibFoto(const char* n){
 #ifndef __vita__
     if(!todo.empty()){ Bytes g(todo.size()); for(int y=0;y<544;y++) memcpy(&g[(size_t)y*3840],&todo[(size_t)(543-y)*3840],3840); SDL_Surface* s=SDL_CreateRGBSurfaceFrom(g.data(),960,544,32,3840,0xff,0xff00,0xff0000,0); SDL_SaveBMP(s,n); SDL_FreeSurface(s); return; }
     glBindFramebuffer(GL_FRAMEBUFFER,esc[cual].f); Bytes p(320*240*4); glReadPixels(0,0,320,240,GL_RGBA,GL_UNSIGNED_BYTE,p.data()); glBindFramebuffer(GL_FRAMEBUFFER,0); SDL_Surface* s=SDL_CreateRGBSurfaceFrom(p.data(),320,240,32,1280,0xff,0xff00,0xff0000,0); SDL_SaveBMP(s,n); SDL_FreeSurface(s);
 #else
-    std::string s=n; s=s.substr(s.find_last_of("/")+1); plat::captura(s.c_str());
+    // Lienzo del juego (320x240). Vita3K lo entrega un paso tarde y solo si ya se leyo antes: se repite el cuadro. La copia ampliada no se puede leer alli
+    std::string s=n; s=s.substr(s.find_last_of("/")+1); Bytes q(320*240*4); for(int v=0;v<4;v++){ dibCuadro(); hacia(&esc[cual]); vacia(); glFinish(); glReadPixels(0,0,320,240,GL_RGBA,GL_UNSIGNED_BYTE,q.data()); } hacia(nullptr);
+    Bytes o(54+320*240*3,0); o[0]='B'; o[1]='M'; auto u=[&](int i,uint32_t v){ memcpy(&o[i],&v,4); }; u(2,(uint32_t)o.size()); u(10,54); u(14,40); u(18,320); u(22,240); o[26]=1; o[28]=24; for(int y=0;y<240;y++) for(int x=0;x<320;x++){ const uint8_t* c=&q[(size_t)(y*320+x)*4]; uint8_t* d=&o[54+((239-y)*320+x)*3]; d[0]=c[2]; d[1]=c[1]; d[2]=c[0]; }
+    if(FILE* f=fopen(plat::guardado(s.c_str()).c_str(),"wb")){ fwrite(o.data(),1,o.size(),f); fclose(f); }
 #endif
 }

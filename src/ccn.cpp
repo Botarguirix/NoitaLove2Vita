@@ -88,7 +88,7 @@ bool CCN::imagen(int h,Imagen& im){ const Medida& M=medida(h); if(!M.comp) retur
     int w=im.w,hh=im.h; size_t fila=(size_t)((w+1)&~1)*3,filaA=(w+3)&~3; bool al=im.fl&16; if(im.gm!=4||d.size()<32+fila*hh+(al?filaA*hh:0)){ plat::registro("[datos] imagen %d con formato inesperado (%d, %x)\n",h,im.gm,im.fl); return false; }
     im.px.resize((size_t)w*hh*4); const uint8_t* s=&d[32]; const uint8_t* a=s+fila*hh; uint8_t tr=im.transp&255,tg=im.transp>>8&255,tb=im.transp>>16&255;
     for(int y=0;y<hh;y++){ const uint8_t* q=s+fila*y; const uint8_t* k=a+filaA*y; uint8_t* o=&im.px[(size_t)y*w*4]; if(al) for(int x=0;x<w;x++,q+=3,o+=4){ o[0]=q[2]; o[1]=q[1]; o[2]=q[0]; o[3]=k[x]; } else for(int x=0;x<w;x++,q+=3,o+=4){ o[0]=q[2]; o[1]=q[1]; o[2]=q[0]; o[3]=(q[2]==tr&&q[1]==tg&&q[0]==tb)?0:255; } }
-    return true; }
+    vitaImagen(h,im); return true; }
 int CCN::sonidoPorNombre(const std::string& n) const { auto i=sonNom.find(bajo(n)); return i==sonNom.end()?-1:i->second; }
 // ADPCM de Microsoft (un solo efecto lo usa)
 static Bytes adpcm(const Bytes& e,int ch,int blo){ static const int C1[]={256,512,0,192,240,460,392},C2[]={0,-256,0,64,0,-208,-232},AD[]={230,230,230,230,307,409,512,614,768,614,512,409,307,230,230,230}; Bytes o; if(blo<7*ch||ch>2) return o; auto pon=[&](int v){ o.push_back((uint8_t)v); o.push_back((uint8_t)(v>>8)); };

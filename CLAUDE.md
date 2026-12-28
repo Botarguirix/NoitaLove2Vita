@@ -21,6 +21,7 @@ de otros sin subir: le faltaban, entre otras, las guías 20, 23, 25, 26, 28 y 29
 
 ## Reglas del encargo
 - Prioridad: jugabilidad y juego completo y fiel. **Primero al 100 % en Vita3K; después, la consola.**
+- **Todo debe concordar con la Vita** (pedido del usuario): textos del tutorial, menús, avisos y dibujos hablan de los botones de la Vita, nunca de teclado, ratón, clic o ESC.
 - 60 pasos de lógica por segundo, siempre, como el original. Objetivo de dibujo: el que confirme el usuario (propuesto: 60 fijos).
 - Relojes 500/222 MHz: los sube el usuario (más calor y desgaste). Anotar siempre con cuáles se midió.
 - En cada build informar: RAM (< 381 MiB), VRAM (< 112 MiB), audio (< 1 ms por frame) y carga de cada núcleo.

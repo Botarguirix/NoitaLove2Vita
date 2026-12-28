@@ -26,7 +26,7 @@ bool iniciar(const char* t){
     glBase(); carpeta(partida("x").substr(0,partida("x").size()-2)); return true;
 }
 static bool sinRaton=false;
-bool cuadro(Mando& m){
+bool conGiro=false; bool cuadro(Mando& m){
     SDL_Event e; while(SDL_PollEvent(&e)) if(e.type==SDL_QUIT) return false;
     const Uint8* k=SDL_GetKeyboardState(nullptr); uint32_t b=0; m.lx=m.ly=m.rx=m.ry=0; { int x,y; Uint32 z=SDL_GetMouseState(&x,&y); if(SDL_GetMouseFocus()==W&&!sinRaton){ m.mx=(float)x; m.my=(float)y; m.mb=(z&SDL_BUTTON_LMASK?1:0)|(z&SDL_BUTTON_RMASK?2:0); } }
     struct{int s;uint32_t b;} t[]={{SDL_SCANCODE_UP,ARR},{SDL_SCANCODE_DOWN,ABA},{SDL_SCANCODE_LEFT,IZQ},{SDL_SCANCODE_RIGHT,DER},{SDL_SCANCODE_Z,CRUZ},{SDL_SCANCODE_X,CIRC},{SDL_SCANCODE_C,CUAD},{SDL_SCANCODE_V,TRI},{SDL_SCANCODE_A,BOT_L},{SDL_SCANCODE_S,BOT_R},{SDL_SCANCODE_RETURN,START},{SDL_SCANCODE_BACKSPACE,SELECT},{SDL_SCANCODE_Q,GAT_L},{SDL_SCANCODE_W,GAT_R}};

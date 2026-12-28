@@ -47,7 +47,7 @@ static Num valor(const U16& s){ size_t i=0; while(i<s.size()&&s[i]==' ') i++; st
 static std::u16string minus(U16 s){ for(auto& c:s) if(c>='A'&&c<='Z') c+=32; return s; }
 static double seno(double g){ double m=fmod(g,360); if(m<0) m+=360; if(m==0||m==180) return 0; if(m==90) return 1; if(m==270) return -1; return sin(m*0.017453292519943295); }
 static double coseno(double g){ double m=fmod(g,360); if(m<0) m+=360; if(m==90||m==270) return 0; if(m==0) return 1; if(m==180) return -1; return cos(m*0.017453292519943295); }
-static U16 parrafo(const Obj* o,int n){ const Bytes& p=o->inf->prop; if(p.size()<38) return U16(); int s=o->inf->pSis; if(!s||(size_t)s+20>p.size()) return U16(); int c=rS32(&p[s+12]); if(c<=0) return U16(); if(n<0) n=0; if(n>=c) n=c-1; size_t q=(size_t)s+rS32(&p[s+16+4*n]); if(q+8>=p.size()) return U16(); return cad(&p[q+8],p.size()-q-8); }
+static U16 parrafo(const Obj* o,int n){ const Bytes& p=o->inf->prop; if(p.size()<38) return U16(); int s=o->inf->pSis; if(!s||(size_t)s+20>p.size()) return U16(); int c=rS32(&p[s+12]); if(c<=0) return U16(); if(n<0) n=0; if(n>=c) n=c-1; size_t q=(size_t)s+rS32(&p[s+16+4*n]); if(q+8>=p.size()) return U16(); U16 r=cad(&p[q+8],p.size()-q-8); vitaTexto(r); return r; }
 static int parrafos(const Obj* o){ const Bytes& p=o->inf->prop; int s=o->inf->pSis; return s&&(size_t)s+16<=p.size()?rS32(&p[s+12]):0; }
 static int puntos(const Obj* o){ if(o->alto) return o->alto; int f=o->fuente; if(f>=0&&f<(int)M.ccn.fuentes.size()) return (int)(abs(M.ccn.fuentes[f].alto)*72/96.0+.5); return 10; }
 static Num funcion(int n,const Num* a){ switch(n){
@@ -111,10 +111,11 @@ static int sonidoDe(const uint8_t* d,int n){ int h=M.ccn.sonidoPorNombre(utf8(ca
 static int posDe(const uint8_t* d,bool crea){ Pos p; int par=rS16(d); p.flags=rS16(d+2); p.x=rS16(d+4); p.y=rS16(d+6); p.pend=rS16(d+8); p.ang=rS16(d+10); p.dirs=rU32(d+12); p.capa=rS16(d+20); p.ol=par==-1?(int16_t)NO:(int16_t)olDe(rU16(d),rS16(d+16)); if(par==-1) p.flags|=0x4000; if(crea) p.oi=(int16_t)rU16(d+24); poss.push_back(p); return (int)poss.size()-1; }
 static int bucleDe(const U16& s){ auto m=minus(s); for(size_t i=0;i<bucles.size();i++) if(bucles[i].nom==m) return (int)i; Bucle b; b.nom=m; bucles.push_back(b); return (int)bucles.size()-1; }
 struct Par { const uint8_t* d; int n; };
+static std::vector<std::pair<const uint8_t*,int>> saltos; static int marcaSalto(const uint8_t* d){ saltos.push_back({d,rS16(d+4)}); return (int)saltos.size(); }
 template<class T> static void params(T& r,const uint8_t* p,int np,int t,int num,bool accion){ const Ex* e[3]={}; int ne=0; for(int i=0;i<np;i++){ int z=rU16(p),c=rS16(p+2); const uint8_t* d=p+4; int n=z-4; p+=z;
         switch(c){ case 23: case 46: if constexpr(std::is_same<T,Cond>::value) r.cmp=(uint8_t)rU16(d); /* sigue */ case 22: case 45: case 27: case 15: case 25: if(c==25&&t!=2) break; if(c==25) break; if(ne<3) e[ne++]=compilaEx(d+2,n-2); break;
             case 50: case 49: case 61: case 58: case 10: r.idx=rS16(d); break; case 26: r.idx=rS16(d); break; case 1: r.ol2=(int16_t)olDe(rU16(d+2),rS16(d+4)); break; case 29: r.idx=(int)rU32(d); break; case 24: r.idx=(int)(rU32(d)&0xffffff); break;
-            case 9: r.idx=posDe(d,true); break; case 16: r.idx=posDe(d,false); break; case 6: case 35: r.idx=sonidoDe(d,n); break; case 14: r.idx=rS16(d); break; case 2: case 13: r.idx=rS32(d); break; case 31: r.idx=rS16(d); break; case 39: r.idx=rS16(d+4); break; case 17: r.idx=rU16(d); break; case 32: case 44: r.idx=rS16(d); break; case 19: r.idx=(int)zonas.size(); zonas.push_back({rS16(d),rS16(d+2),rS16(d+4),rS16(d+6)}); break; case 47: r.idx=rU16(d)|(rU16(d+2)&255)<<16; break;
+            case 9: r.idx=posDe(d,true); break; case 16: r.idx=posDe(d,false); break; case 6: case 35: r.idx=sonidoDe(d,n); break; case 14: r.idx=rS16(d); break; case 2: case 13: r.idx=rS32(d); break; case 31: r.idx=rS16(d); break; case 39: r.idx=(rS16(d+4)&0xffff)|(int)marcaSalto(d)<<16; break; case 17: r.idx=rU16(d); break; case 32: case 44: r.idx=rS16(d); break; case 19: r.idx=(int)zonas.size(); zonas.push_back({rS16(d),rS16(d+2),rS16(d+4),rS16(d+6)}); break; case 47: r.idx=rU16(d)|(rU16(d+2)&255)<<16; break;
             case 64: { U16 s=cad(d,n); if(ne<3) e[ne++]=exCte(Num(&s)); break; } case 38: case 43: break; default: aviso("parametro",c,num); } }
     r.e=e[0]; r.e2=e[1]; if constexpr(std::is_same<T,Accion>::value){ r.e3=e[2]; r.np=(uint8_t)ne; } }
 static void limita(const Cond& c,int n){ int k=n==-4||n==-14?0x100:n==-13?0x200:n==-11||n==-12?0x400:0; if(!k) return; auto pon=[&](int ol){ if(ol==NO) return; if(ol>=0) M.listas[ol]->lim|=k; else for(auto* l:M.cuales[-ol-1].L) l->lim|=k; }; pon(c.ol); if(k==0x100) pon(c.ol2); }
@@ -127,9 +128,9 @@ void evCompila(){ nodos.clear(); cteDe.clear(); exs.clear(); ctes.clear(); poss.
     const Bytes& d=M.cu.ev; size_t q=0; std::vector<size_t> G; while(q+4<=d.size()){ if(!memcmp(&d[q],"ER>>",4)){ q+=4+6+34; int nq=rU16(&d[q]); q+=2+4*nq; } else if(!memcmp(&d[q],"ERes",4)) q+=8; else if(!memcmp(&d[q],"ERev",4)){ size_t e=q+8+rU32(&d[q+4]); q+=8; while(q<e){ int z=abs(rS16(&d[q])); if(!z) break; G.push_back(q); q+=z; } } else break; }
     for(size_t g:G){ int nc=d[g+2],na=d[g+3]; size_t p=g+14; for(int i=0;i<nc+na;i++){ if(i>=nc&&rS16(&d[p+2])==-5){ int o=rU16(&d[p+14+4+24]); if(o<(int)M.ccn.oi.size()&&M.ccn.oi[o]) ois.push_back(o); } p+=rU16(&d[p]); } }
     std::sort(ois.begin(),ois.end()); ois.erase(std::unique(ois.begin(),ois.end()),ois.end()); for(int o:ois){ auto* l=new Lista; l->oi=o; l->tipo=M.ccn.oi[o]->tipo; M.deOi[o]=(int)M.listas.size(); M.listas.push_back(l); }
-    std::vector<int> pila; std::vector<std::pair<int,int>> porId; int quitados=0; nodos.reserve(60000); conds.reserve(14000); accs.reserve(17000); grupos.reserve(5300);
+    std::vector<int> pila; std::vector<std::pair<int,int>> porId; std::vector<const uint8_t*> donde; saltos.clear(); int quitados=0; nodos.reserve(60000); conds.reserve(14000); accs.reserve(17000); grupos.reserve(5300);
     for(size_t g:G){ int nc=d[g+2],na=d[g+3]; const uint8_t* p=&d[g+14]; int t0=rS16(p+2),n0=rS16(p+4);
-        if(t0==-1&&n0==-10){ Bloque b; const uint8_t* x=p+16+4; b.id=rU16(x+2); b.off=rU16(x)&1; b.padre=pila.empty()?-1:pila.back(); b.offPadre=b.padre>=0&&(bloques[b.padre].off||bloques[b.padre].offPadre); int k=(int)bloques.size(); bloques.push_back(b); if(b.padre>=0) bloques[b.padre].hijos.push_back(k); porId.push_back({b.id,k}); pila.push_back(k); continue; }
+        if(t0==-1&&n0==-10){ Bloque b; const uint8_t* x=p+16+4; b.id=rU16(x+2); b.off=rU16(x)&1; b.padre=pila.empty()?-1:pila.back(); b.offPadre=b.padre>=0&&(bloques[b.padre].off||bloques[b.padre].offPadre); int k=(int)bloques.size(); bloques.push_back(b); if(b.padre>=0) bloques[b.padre].hijos.push_back(k); porId.push_back({b.id,k}); pila.push_back(k); donde.push_back(&d[g]); continue; }
         if(t0==-1&&n0==-11){ if(!pila.empty()) pila.pop_back(); continue; }
         const uint8_t* x=p; bool nunca=false; for(int i=0;i<nc;i++){ if(rS16(x+2)==-1&&rS16(x+4)==-2) nunca=true; x+=rU16(x); } if(nunca){ quitados++; continue; }
         Grupo r; r.c0=(uint32_t)conds.size(); int gi=(int)grupos.size(); x=p; bool primera=true; std::vector<std::pair<Cond,const uint8_t*>> prim;
@@ -138,8 +139,10 @@ void evCompila(){ nodos.clear(); cteDe.clear(); exs.clear(); ctes.clear(); poss.
         if(!pila.empty()){ bloques[pila.back()].g.push_back(gi); r.apagado=bloques[pila.back()].off||bloques[pila.back()].offPadre; } grupos.push_back(r); for(auto& c:prim) apunta(gi,c.first,c.second); }
     for(auto* l:M.listas) l->enCual.clear(); for(size_t q=0;q<M.cuales.size();q++) for(auto* l:M.cuales[q].L) l->enCual.push_back((int)q);
     for(auto* v:{&lSiempre,&lInicio,&lFin,&lTecla,&lClic,&lFinApp}) v->erase(std::unique(v->begin(),v->end()),v->end());
-    for(auto& a:accs) if(a.op==OPC(-1,6)||a.op==OPC(-1,7)){ int k=-1; for(auto& i:porId) if(i.first==a.idx) k=i.second; a.idx=k; }
-    for(auto& c:conds) if(c.op==OPC(-1,12)){ int k=-1; for(auto& i:porId) if(i.first==c.idx) k=i.second; c.idx=k; }
+    // Puede haber dos bloques con el mismo numero: manda la posicion (4 bytes tras su inicio); el numero solo si no cuadra. Las condiciones traen posicion 0 a veces
+    auto bloqueDe=[&](int v){ int m=(v>>16)&0xffff,id=(int16_t)(v&0xffff); if(m>0&&m<=(int)saltos.size()){ const uint8_t* q=saltos[m-1].first; const uint8_t* z=q+(int)rU32(q)-4; for(size_t i=0;i<donde.size();i++) if(donde[i]==z) return (int)i; } for(auto& i:porId) if(i.first==id) return i.second; return -1; };
+    for(auto& a:accs) if(a.op==OPC(-1,6)||a.op==OPC(-1,7)) a.idx=bloqueDe(a.idx);
+    for(auto& c:conds) if(c.op==OPC(-1,12)) c.idx=bloqueDe(c.idx);
     plat::registro("[eventos] %d grupos (%d nunca), %d condiciones, %d acciones, %d listas, %u KB\n",(int)grupos.size(),quitados,(int)conds.size(),(int)accs.size(),(int)M.listas.size(),(unsigned)(evMemoria()>>10)); }
 static void apaga(int b,bool off){ Bloque& k=bloques[b]; bool e=k.off||off; for(int g:k.g) grupos[g].apagado=e; for(int h:k.hijos){ bloques[h].offPadre=e; apaga(h,e); } }
 // ---------------------------------------------------------------- seleccion
