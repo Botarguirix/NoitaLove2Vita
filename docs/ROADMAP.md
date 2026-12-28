@@ -2,7 +2,7 @@
 
 Leyenda: ✅ visto en la Vita · 🖥️ solo en PC o Vita3K · ⬜ pendiente · ⚠️ estimación.
 
-**Estado (28-12-2026): el juego se recorre entero en PC, del nivel 1 a los créditos, con un jugador automático que no muere y recibe ayudas en algunos jefes y pasos. Nada probado aún en la consola.** Cómo seguir: [CHECKPOINT](CHECKPOINT.md)
+**Estado (28-12-2026): los seis niveles, el final y los créditos se recorren en PC y en Vita3K, desde puntos de control, con un jugador automático que no muere y recibe ayudas en algunos jefes y pasos. Nada probado aún en la consola.** Cómo seguir: [CHECKPOINT](CHECKPOINT.md)
 
 ## Decisiones del usuario
 | Decisión | Resultado |
@@ -36,7 +36,7 @@ Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimiento
 - El jugador automático no pierde vida. Cuando se atasca, se le lleva por el camino libre (`[empujon]`); si no daña a un jefe en 35 segundos, se le quita vida al jefe (`[ayuda]`). Todo queda anotado en el registro.
 - Sirve para ver que reglas, jefes, escenas y dibujos funcionan. **No demuestra** que cada paso y cada jefe se puedan superar a mano: eso hay que jugarlo.
 
-- En Vita3K, con Xoda y desde un punto de control: los seis niveles terminados sin caídas (VPK `986a1ae30437e176…`).
+- En Vita3K, con Xoda y desde un punto de control: los seis niveles, el final, los créditos y el álbum, sin caídas; montón máximo 18,7 de 96 MiB (VPK `986a1ae30437e176…`). El arreglo de Almond, visto con el VPK `36b15ff7bf5457d3…`.
 - El jefe del nivel 4 (300 puntos) cae sin ayuda: hay que mantener R y pasar la mira por los dos electrodos y su brazo.
 
 ## Riesgos abiertos
@@ -51,7 +51,7 @@ Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimiento
 | 28-12-2026 | jugar `861682fc34388cfd…`, pruebas `4e78c2556520a5ec…` | montón 9,1 de 96 MiB; total sin medir | sin medir (Vita3K da cifras falsas) | sin medir | sin medir | 60 pasos/s en Vita3K; no vale como velocidad | — | 🖥️ tutorial completo |
 | 28-12-2026 | jugar `4d0872783e8136eb…`, pruebas `337a2f1ec4cc25b1…` | montón 15,9 de 96 MiB en el nivel 1, medido antes de sonar la canción; total sin medir | sin medir (Vita3K da cifras falsas) | sin medir en consola; en Vita3K, música ~1-2 ms por bloque de 21 ms | sin medir | 60 pasos/s en Vita3K; no vale como velocidad | — | 🖥️ música original y comienzo del nivel 1 |
 | 28-12-2026 | jugar `edae4767c3e4c692…`, pruebas `986a1ae30437e176…` | montón 17,7 de 96 MiB como máximo en los niveles 1 a 6 y el final; total sin medir | sin medir (Vita3K da cifras falsas) | sin medir en consola | sin medir | 60 pasos/s en Vita3K con el PC cargado; no vale como velocidad | — | 🖥️ 40 s de cada nivel y del final en Vita3K sin fallos; juego entero en PC |
-| 28-12-2026 | jugar `b700d92ddea59587…`, pruebas `36b15ff7bf5457d3…` | sin medir | sin medir | sin medir | sin medir | — | — | Arreglo de Almond en el nivel 6 y su nuevo mando para volar |
+| 28-12-2026 | jugar `b700d92ddea59587…`, pruebas `36b15ff7bf5457d3…` | montón 17,4 de 96 MiB en el nivel 6; total sin medir | sin medir | sin medir | sin medir | — | — | Arreglo de Almond en el nivel 6 y su nuevo mando para volar |
 
 ## Fallos del juego original corregidos
 - **Nivel 6 con Almond:** al seguir desde el segundo punto de control, tras vencer al robot falta la regla que abre la pantalla (Xoda y Rilo la tienen) y la partida se queda encerrada. El port pone el mismo límite que usan ellos. Deducido de las reglas del juego; no se ha comparado con el original en marcha. `[arreglo]` en el registro.
