@@ -15,7 +15,7 @@ template<class F> static void cada(int oi,F f){ for(Obj* o:M.hueco) if(o&&o->oi=
 // Camino por los huecos del escenario (casillas de 16 puntos) hasta el sitio mas lejano de la salida del nivel: dice hacia donde hay que ir en las torres
 static int inX=0,inY=0;
 static std::vector<std::pair<int,int>> vuelo;   // sitios por los que se le lleva, de 8 en 8 puntos, hasta pisar suelo
-static bool camino(Obj* j){ vuelo.clear(); const int W=M.cu.w/16,H=M.cu.h/16,x0=j->x,y0=j->y; std::vector<int8_t> lib(W*H,-1);
+static bool camino(Obj* j){ const double t0=plat::segundos(); vuelo.clear(); const int W=M.cu.w/16,H=M.cu.h/16,x0=j->x,y0=j->y; std::vector<int8_t> lib(W*H,-1);
     auto libre=[&](int c){ int8_t& l=lib[c]; if(l<0){ M.pon(j,(c%W)*16+8,(c/W)*16+8); l=!M.chocaFondo(j,false); } return l==1; };
     auto anchura=[&](int c0,std::vector<int>& D){ D.assign(W*H,-1); std::vector<int> Q{c0}; D[c0]=0; for(size_t k=0;k<Q.size();k++){ const int c=Q[k],x=c%W,y=c/W; for(int i=0;i<4;i++){ const int a=x+(i==0)-(i==1),b=y+(i==2)-(i==3); if(a<1||b<1||a>=W-1||b>=H-1) continue; const int n=b*W+a; if(D[n]<0&&libre(n)){ D[n]=D[c]+1; Q.push_back(n); } } } };
     auto casilla=[&](int x,int y){ return std::max(1,std::min(H-2,y/16))*W+std::max(1,std::min(W-2,x/16)); };
@@ -25,7 +25,7 @@ static bool camino(Obj* j){ vuelo.clear(); const int W=M.cu.w/16,H=M.cu.h/16,x0=
     bool ok=false; if(fin>=0){ anchura(fin,B); int c=casilla(x0,y0); if(B[c]<0) for(int d=1;d<4&&B[c]<0;d++) for(int a=-d;a<=d;a++) for(int e=-d;e<=d;e++){ const int k=casilla(x0+a*16,y0+e*16); if(B[k]>=0) c=k; }
         if(B[c]>0){ for(int k=0;k<45&&B[c]>0;k++){ for(int v:{c+1,c-1,c+W,c-W}) if(B[v]>=0&&B[v]<B[c]){ c=v; break; } const int X=(c%W)*16+8,Y=(c/W)*16+8; vuelo.push_back({X,Y}); if(k>=10){ M.pon(j,X,Y+14); if(M.chocaFondo(j,true)||M.chocaFondo(j,false)) break; } } ok=!vuelo.empty(); } }
     if(getenv("NL2_MAPA")){ static bool ya=false; if(!ya){ ya=true; for(int y=0;y<H;y++){ std::string f; for(int x=std::max(0,x0/16-60);x<std::min(W,x0/16+140);x++){ const int c=y*W+x; f+=x==x0/16&&y==y0/16?'J':!libre(c)?'#':A[c]>=0?'.':' '; } registro("[mapa] %4d %s\n",y*16,f.c_str()); } } }
-    registro("[camino] de %d,%d hacia %d,%d%s\n",x0,y0,fin<0?-1:(fin%W)*16,fin<0?-1:(fin/W)*16,ok?"":" (ninguno)"); M.pon(j,x0,y0); return ok; }
+    registro("[camino] de %d,%d hacia %d,%d%s (el jugador automatico para el juego %.0f ms)\n",x0,y0,fin<0?-1:(fin%W)*16,fin<0?-1:(fin/W)*16,ok?"":" (ninguno)",(plat::segundos()-t0)*1000); M.pon(j,x0,y0); return ok; }
 void pilotoNivel(const Mando& m,uint32_t t){ uint32_t b=0; bool mira=false; int px=250,py=120; static int esc=-1,vida0=-1; static std::unordered_map<int,int> visto; static uint32_t vio=0; static uint32_t quieto=0,desde=0; static double jefe0=-1;
     if(M.nCuadro!=esc){ registro("[nivel] %u escena %d (antes %d, %u pasos)\n",(unsigned)t,M.nCuadro,esc,(unsigned)(t-desde)); esc=M.nCuadro; desde=t; quieto=t; visto.clear(); }
     Obj* j=nullptr; cada(86,[&](Obj* o){ j=o; }); double vida=-1,jefe=-1; bool dialogo=false;

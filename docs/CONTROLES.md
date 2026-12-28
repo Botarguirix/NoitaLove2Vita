@@ -43,7 +43,7 @@ El original se juega con teclado y ratón. Los controles de la Vita producen **l
 - El golpe sale 2 pasos (0,03 s) después de recolocar la mira: el juego necesita verla ya encima para agarrarse a un gancho.
 
 ## Menús
-Cruceta para ir de opción en opción y ✕ para aceptar, o tocar directamente.
+Cruceta para ir de opción en opción y ✕ para aceptar, o tocar directamente. Si la flecha está fuera de las opciones, ✕ la lleva a la más cercana y el siguiente ✕ la elige.
 
 ## A decidir jugando
 Velocidad de la mira, fuerza de la ayuda, zona del panel trasero que se ignora y si el giro resulta cómodo.

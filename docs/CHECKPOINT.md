@@ -6,15 +6,19 @@
 - Táctil, panel trasero, giro y ayudas de puntería, con entradas simuladas. Almond recarga con △.
 - Música original con DUMB. Nadie la ha escuchado aún.
 
+- **Consola .76:** instalado el VPK de pruebas (`NOIT00002`) y medido a 60 fps en los seis niveles y el final. Cifras en el ROADMAP.
+- Arreglado al probarla: ✕ con la flecha fuera del menú, lectura de L y R por las dos vías y música unas dos veces y media más ligera.
+
 ## Falta comprobar
-- Jugarlo a mano: guillotinas, torre de ganchos del nivel 2, bajada con láseres del 6 y los jefes a los que hubo que ayudar.
+- Jugarlo a mano en la consola: guillotinas, torre de ganchos del nivel 2, bajada con láseres del 6 y los jefes a los que hubo que ayudar.
+- Mira con el stick derecho, táctil, panel trasero y giro en la consola.
+- Partidas largas en la consola y a 500 MHz.
 - Dificultades Hard y superiores en todos los niveles (visto: el 3 en la más alta).
-- La ampliación final a la pantalla en Vita3K: con el monitor encendido (`VEN=20 tools/vita3k.sh ...`).
-- Memoria total, VRAM, audio y carga de núcleos: solo en la consola.
+- Que la música suene bien al oído: solo se ha comparado con cálculos.
 
 ## Siguiente
-1. Consola, pidiendo permiso y turno antes: instalar, medir y jugar.
-2. Escuchar la música y compararla con el original.
+1. Que el usuario lo juegue y diga qué nota.
+2. Si molesta, aligerar las cuatro canciones que pasan de 1 ms.
 3. F8 y F10 del ROADMAP.
 
 Cómo probar: [TESTING](TESTING.md).

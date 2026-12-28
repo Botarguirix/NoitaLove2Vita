@@ -44,6 +44,19 @@
 
 #define SUFFIX3 _1
 
+/* NoitaLove2Vita: lectura de muestras por bloques (origen de 8 o 16 bits) */
+#if SRCBITS == 16
+#define POKE_BLOCK resampler_write_block_16
+#if SRC_CHANNELS == 1
+#define MIX_DIRECT resampler_direct_16
+#endif
+#elif SRCBITS == 8
+#define POKE_BLOCK resampler_write_block_8
+#if SRC_CHANNELS == 1
+#define MIX_DIRECT resampler_direct_8
+#endif
+#endif
+
 /* For convenience, returns nonzero on stop. */
 static int process_pickup(DUMB_RESAMPLER *resampler) {
     if (resampler->overshot < 0) {
@@ -157,7 +170,23 @@ static int process_pickup(DUMB_RESAMPLER *resampler) {
         *dst++ op 0;                                                           \
         *dst++ op 0;                                                           \
     }
+#define MIX_BLOCK_OK                                                           \
+    (!volume_left && !volume_right && quality != DUMB_RQ_BLEP &&               \
+     quality != DUMB_RQ_BLAM)
+#if SRC_CHANNELS == 1
+#define MIX_BLOCK(n)                                                           \
+    resampler_mix_block_2(resampler->fir_resampler[0], dst,                    \
+                          (int)((n) > 64 ? 64 : (n)), lvol, rvol)
+#else
+#define MIX_BLOCK(n)                                                           \
+    (resampler_get_sample_count(resampler->fir_resampler[1]),                  \
+     resampler_mix_block_2s(resampler->fir_resampler[0],                       \
+                            resampler->fir_resampler[1], dst,                  \
+                            (int)((n) > 64 ? 64 : (n)), lvol, rvol))
+#endif
 #include "resamp3.inc"
+#undef MIX_BLOCK
+#undef MIX_BLOCK_OK
 
 #undef MONO_DEST_VOLUMES_ARE_ZERO
 #undef SET_MONO_DEST_VOLUME_VARIABLES
@@ -176,3 +205,5 @@ static int process_pickup(DUMB_RESAMPLER *resampler) {
 #undef DIVIDE_BY_SRC_CHANNELS
 #undef SRC_CHANNELS
 #undef SUFFIX2
+#undef POKE_BLOCK
+#undef MIX_DIRECT

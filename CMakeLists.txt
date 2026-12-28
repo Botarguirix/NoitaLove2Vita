@@ -5,7 +5,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 add_compile_options(-Wall -Wno-misleading-indentation -Wno-dangling-else)
-# DUMB (terceros/dumb, sin cambios): solo el lector y reproductor de Impulse Tracker
+# DUMB (terceros/dumb; cambios marcados con NoitaLove2Vita: mezcla por bloques): solo el lector y reproductor de Impulse Tracker
 file(GLOB DUMB_C terceros/dumb/src/core/*.c terceros/dumb/src/helpers/*.c terceros/dumb/src/it/*.c)
 add_library(dumb STATIC ${DUMB_C})
 target_include_directories(dumb PUBLIC terceros/dumb/include)

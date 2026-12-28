@@ -66,5 +66,12 @@ int resampler_get_sample_count(void *);
 int resampler_get_sample(void *);
 float resampler_get_sample_float(void *);
 void resampler_remove_sample(void *, int decay);
+/* NoitaLove2Vita */
+int resampler_mix_block_2(void *, int *restrict dst, int n, float lvol, float rvol);
+int resampler_direct_16(void *, const short *x, long pos, long final, int *restrict dst, int n, float lvol, float rvol, long *atras);
+int resampler_direct_8(void *, const signed char *x, long pos, long final, int *restrict dst, int n, float lvol, float rvol, long *atras);
+int resampler_mix_block_2s(void *, void *, int *restrict dst, int n, float lvol, float rvol);
+int resampler_write_block_16(void *, const short *x, long n, int d);
+int resampler_write_block_8(void *, const signed char *x, long n, int d);
 
 #endif

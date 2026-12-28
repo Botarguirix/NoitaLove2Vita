@@ -128,13 +128,37 @@ long dumb_resample(DUMB_RESAMPLER *resampler, sample_t *dst, long dst_size,
 #endif
                                      )) &&
                                pos >= resampler->start) {
+#ifdef POKE_BLOCK
+                            int k = POKE_BLOCK(resampler->fir_resampler[0], x,
+                                               pos - resampler->start + 1,
+                                               -SRC_CHANNELS);
+                            pos -= k;
+#if SRC_CHANNELS == 2
+                            POKE_BLOCK(resampler->fir_resampler[1], x + 1, k,
+                                       -SRC_CHANNELS);
+#endif
+                            x -= k * SRC_CHANNELS;
+#else
                             POKE_FIR(0);
                             pos--;
                             x -= SRC_CHANNELS;
+#endif
                         }
                         if (!resampler_get_sample_count(
                                 resampler->fir_resampler[0]))
                             break;
+#ifdef MIX_BLOCK
+                        /* NoitaLove2Vita: por bloques si el volumen no cambia; de una en una mientras quede hueco por rellenar */
+                        if (MIX_BLOCK_OK &&
+                            !(resampler_get_free_count(
+                                  resampler->fir_resampler[0]) &&
+                              pos >= resampler->start)) {
+                            int k = MIX_BLOCK(todo);
+                            dst += k * 2;
+                            todo -= k;
+                            continue;
+                        }
+#endif
                         MIX_FIR;
                         ADVANCE_FIR;
                         --todo;
@@ -172,6 +196,22 @@ long dumb_resample(DUMB_RESAMPLER *resampler, sample_t *dst, long dst_size,
                     }
                     x = &src[pos * SRC_CHANNELS];
                     while (todo) {
+#if defined(MIX_BLOCK_OK) && defined(MIX_DIRECT)
+                        if (MIX_BLOCK_OK) {
+                            long atras = 0;
+                            int k = MIX_DIRECT(resampler->fir_resampler[0], x,
+                                               pos, resampler->end, dst,
+                                               (int)(todo > 4096 ? 4096 : todo),
+                                               lvol, rvol, &atras);
+                            if (k > 0) {
+                                dst += k * 2;
+                                todo -= k;
+                                pos += atras;
+                                x += atras;
+                                continue;
+                            }
+                        }
+#endif
                         while ((resampler_get_free_count(
                                     resampler->fir_resampler[0]) ||
                                 (!resampler_get_sample_count(
@@ -182,13 +222,36 @@ long dumb_resample(DUMB_RESAMPLER *resampler, sample_t *dst, long dst_size,
 #endif
                                      )) &&
                                pos < resampler->end) {
+#ifdef POKE_BLOCK
+                            int k = POKE_BLOCK(resampler->fir_resampler[0], x,
+                                               resampler->end - pos, SRC_CHANNELS);
+                            pos += k;
+#if SRC_CHANNELS == 2
+                            POKE_BLOCK(resampler->fir_resampler[1], x + 1, k,
+                                       SRC_CHANNELS);
+#endif
+                            x += k * SRC_CHANNELS;
+#else
                             POKE_FIR(0);
                             pos++;
                             x += SRC_CHANNELS;
+#endif
                         }
                         if (!resampler_get_sample_count(
                                 resampler->fir_resampler[0]))
                             break;
+#ifdef MIX_BLOCK
+                        /* NoitaLove2Vita: por bloques si el volumen no cambia; de una en una mientras quede hueco por rellenar */
+                        if (MIX_BLOCK_OK &&
+                            !(resampler_get_free_count(
+                                  resampler->fir_resampler[0]) &&
+                              pos < resampler->end)) {
+                            int k = MIX_BLOCK(todo);
+                            dst += k * 2;
+                            todo -= k;
+                            continue;
+                        }
+#endif
                         MIX_FIR;
                         ADVANCE_FIR;
                         --todo;

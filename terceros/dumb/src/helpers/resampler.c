@@ -143,6 +143,9 @@ typedef struct resampler {
     signed char delay_removed;
     float last_amp;
     float accumulator;
+    /* NoitaLove2Vita: donde sigue la lectura y cuantas muestras seguidas del instrumento se han guardado */
+    const void *siguiente;
+    int seguidas;
     float buffer_in[resampler_buffer_size * 2];
     float buffer_out[resampler_buffer_size + SINC_WIDTH * 2 - 1];
 } resampler;
@@ -165,6 +168,8 @@ void *resampler_create(void) {
     r->delay_removed = -1;
     r->last_amp = 0;
     r->accumulator = 0;
+    r->siguiente = 0;
+    r->seguidas = 0;
     memset(r->buffer_in, 0, sizeof(r->buffer_in));
     memset(r->buffer_out, 0, sizeof(r->buffer_out));
 
@@ -294,6 +299,8 @@ void resampler_clear(void *_r) {
     r->write_filled = 0;
     r->read_pos = 0;
     r->read_filled = 0;
+    r->siguiente = 0;
+    r->seguidas = 0;
     r->phase = 0;
     r->delay_added = -1;
     r->delay_removed = -1;
@@ -957,9 +964,12 @@ static int resampler_run_cubic(resampler *r, float **out_, float *out_end) {
 
             phase += phase_inc;
 
-            in += (int)phase;
-
-            phase = fmod(phase, 1.0f);
+            /* NoitaLove2Vita: mismo resultado que fmod, sin la llamada */
+            {
+                int entero = (int)phase;
+                in += entero;
+                phase -= entero;
+            }
         } while (in < in_end);
 
         r->phase = phase;
@@ -1011,9 +1021,12 @@ static int resampler_run_cubic_sse(resampler *r, float **out_, float *out_end) {
 
             phase += phase_inc;
 
-            in += (int)phase;
-
-            phase = fmod(phase, 1.0f);
+            /* NoitaLove2Vita: mismo resultado que fmod, sin la llamada */
+            {
+                int entero = (int)phase;
+                in += entero;
+                phase -= entero;
+            }
         } while (in < in_end);
 
         r->phase = phase;
@@ -1059,9 +1072,12 @@ static int resampler_run_cubic(resampler *r, float **out_, float *out_end) {
 
             phase += phase_inc;
 
-            in += (int)phase;
-
-            phase = fmod(phase, 1.0f);
+            /* NoitaLove2Vita: mismo resultado que fmod, sin la llamada */
+            {
+                int entero = (int)phase;
+                in += entero;
+                phase -= entero;
+            }
         } while (in < in_end);
 
         r->phase = phase;
@@ -1284,6 +1300,70 @@ static int resampler_run_sinc(resampler *r, float **out_, float *out_end) {
 }
 #endif
 
+/* NoitaLove2Vita: la misma curva cubica calculada en vez de leida de una tabla (16 KB que echaban de la cache lo demas),
+ * con la fase en coma fija 32.32 y de cuatro en cuatro. */
+static int resampler_run_cubic_4(resampler *r, float **out_, float *out_end) {
+    const int in_size = r->write_filled - 4;
+    const float *in =
+        r->buffer_in + resampler_buffer_size + r->write_pos - r->write_filled;
+    float *out = *out_;
+    unsigned long long pos, inc, fin;
+    int used;
+    if (in_size <= 0)
+        return 0;
+    pos = (unsigned long long)((double)r->phase * 4294967296.0);
+    inc = (unsigned long long)((double)r->phase_inc * 4294967296.0);
+    fin = (unsigned long long)in_size << 32;
+#ifdef __ARM_NEON__
+    while (out + 4 <= out_end && pos + inc * 3 < fin) {
+        const unsigned long long p1 = pos + inc, p2 = p1 + inc, p3 = p2 + inc;
+        const float32x4_t a = vld1q_f32(in + (unsigned)(pos >> 32)),
+                          b = vld1q_f32(in + (unsigned)(p1 >> 32)),
+                          c = vld1q_f32(in + (unsigned)(p2 >> 32)),
+                          d = vld1q_f32(in + (unsigned)(p3 >> 32));
+        const float32x4x2_t ab = vtrnq_f32(a, b), cd = vtrnq_f32(c, d);
+        const float32x4_t
+            s0 = vcombine_f32(vget_low_f32(ab.val[0]), vget_low_f32(cd.val[0])),
+            s1 = vcombine_f32(vget_low_f32(ab.val[1]), vget_low_f32(cd.val[1])),
+            s2 = vcombine_f32(vget_high_f32(ab.val[0]),
+                              vget_high_f32(cd.val[0])),
+            s3 = vcombine_f32(vget_high_f32(ab.val[1]),
+                              vget_high_f32(cd.val[1]));
+        uint32x4_t f = vdupq_n_u32((unsigned)pos);
+        float32x4_t x, k3, k2, k1;
+        f = vsetq_lane_u32((unsigned)p1, f, 1);
+        f = vsetq_lane_u32((unsigned)p2, f, 2);
+        f = vsetq_lane_u32((unsigned)p3, f, 3);
+        x = vcvtq_n_f32_u32(f, 32);
+        k1 = vmulq_n_f32(vsubq_f32(s2, s0), 0.5f);
+        k3 = vmlaq_n_f32(vmulq_n_f32(vsubq_f32(s1, s2), 1.5f),
+                         vsubq_f32(s3, s0), 0.5f);
+        k2 = vsubq_f32(vsubq_f32(vaddq_f32(s0, vaddq_f32(s2, s2)),
+                                 vmulq_n_f32(s1, 2.5f)),
+                       vmulq_n_f32(s3, 0.5f));
+        vst1q_f32(out,
+                  vmlaq_f32(s1, x,
+                            vmlaq_f32(k1, x, vmlaq_f32(k2, x, k3))));
+        out += 4;
+        pos = p3 + inc;
+    }
+#endif
+    while (out < out_end && pos < fin) {
+        const float *s = in + (unsigned)(pos >> 32);
+        const float x = (float)(unsigned)pos * (1.0f / 4294967296.0f);
+        const float k1 = 0.5f * (s[2] - s[0]);
+        const float k2 = s[0] - 2.5f * s[1] + 2.0f * s[2] - 0.5f * s[3];
+        const float k3 = 1.5f * (s[1] - s[2]) + 0.5f * (s[3] - s[0]);
+        *out++ = s[1] + x * (k1 + x * (k2 + x * k3));
+        pos += inc;
+    }
+    used = (int)(pos >> 32);
+    r->phase = (float)((unsigned)pos & 0xffffff00u) * (1.0f / 4294967296.0f);
+    r->write_filled -= used;
+    *out_ = out;
+    return used;
+}
+
 static void resampler_fill(resampler *r) {
     int min_filled = resampler_min_filled(r);
     int quality = r->quality;
@@ -1350,12 +1430,7 @@ static void resampler_fill(resampler *r) {
         }
 
         case RESAMPLER_QUALITY_CUBIC:
-#ifdef RESAMPLER_SSE
-            if (resampler_has_sse)
-                resampler_run_cubic_sse(r, &out, out + write_size);
-            else
-#endif
-                resampler_run_cubic(r, &out, out + write_size);
+            resampler_run_cubic_4(r, &out, out + write_size);
             break;
 
         case RESAMPLER_QUALITY_SINC:
@@ -1432,4 +1507,337 @@ void resampler_remove_sample(void *_r, int decay) {
         --r->read_filled;
         r->read_pos = (r->read_pos + 1) % resampler_buffer_size;
     }
+}
+
+/* NoitaLove2Vita: mezcla de golpe hasta n muestras ya calculadas, con volumen fijo.
+ * Solo para calidades sin acumulador (ZOH, LINEAR, CUBIC y SINC). Devuelve cuantas. */
+int resampler_mix_block_2(void *_r, int *restrict dst, int n, float lvol,
+                          float rvol) {
+    resampler *r = (resampler *)_r;
+    int i, hay = r->read_filled, hasta = resampler_buffer_size - r->read_pos;
+    const float *restrict s = r->buffer_out + r->read_pos;
+    if (n > hay)
+        n = hay;
+    if (n > hasta)
+        n = hasta;
+    for (i = 0; i < n; i++) {
+        dst[i * 2] = (int)((float)dst[i * 2] + s[i] * lvol * 16777216.0f);
+        dst[i * 2 + 1] =
+            (int)((float)dst[i * 2 + 1] + s[i] * rvol * 16777216.0f);
+    }
+    r->read_filled -= n;
+    r->read_pos = (r->read_pos + n) % resampler_buffer_size;
+    return n;
+}
+
+/* NoitaLove2Vita: escribe de golpe hasta n muestras de origen, de d en d: 1 o 2 canales, negativo hacia atras. Devuelve cuantas. */
+int resampler_write_block_16(void *_r, const short *x, long n, int d) {
+    resampler *r = (resampler *)_r;
+    long i;
+    int p, hechas;
+    if (r->delay_added < 0) {
+        r->delay_added = 0;
+        r->write_filled = resampler_input_delay(r);
+    }
+    if (n > resampler_buffer_size - r->write_filled)
+        n = resampler_buffer_size - r->write_filled;
+    p = r->write_pos;
+    r->write_filled += (int)n;
+    if (d != 1 || r->siguiente != (const void *)x)
+        r->seguidas = 0;
+    r->seguidas = r->seguidas > 1 << 20 ? r->seguidas : r->seguidas + (int)n;
+    r->siguiente = x + n * d;
+    hechas = (int)n;
+    while (n > 0) { /* dos tramos como mucho: hasta el final del anillo y desde el principio */
+        const int m = n < resampler_buffer_size - p ? (int)n
+                                                    : resampler_buffer_size - p;
+        float *restrict z = r->buffer_in + p;
+        if (d == 1)
+            for (i = 0; i < m; i++)
+                z[i] = x[i] * (1.0f / 32768.0f);
+        else if (d == 2)
+            for (i = 0; i < m; i++)
+                z[i] = x[i * 2] * (1.0f / 32768.0f);
+        else
+            for (i = 0; i < m; i++)
+                z[i] = x[i * d] * (1.0f / 32768.0f);
+        memcpy(z + resampler_buffer_size, z, m * sizeof(float));
+        x += m * d;
+        n -= m;
+        p = (p + m) & (resampler_buffer_size - 1);
+    }
+    r->write_pos = p;
+    return hechas;
+}
+
+/* NoitaLove2Vita: escribe de golpe hasta n muestras de origen, de d en d: 1 o 2 canales, negativo hacia atras. Devuelve cuantas. */
+int resampler_write_block_8(void *_r, const signed char *x, long n, int d) {
+    resampler *r = (resampler *)_r;
+    long i;
+    int p, hechas;
+    if (r->delay_added < 0) {
+        r->delay_added = 0;
+        r->write_filled = resampler_input_delay(r);
+    }
+    if (n > resampler_buffer_size - r->write_filled)
+        n = resampler_buffer_size - r->write_filled;
+    p = r->write_pos;
+    r->write_filled += (int)n;
+    if (d != 1 || r->siguiente != (const void *)x)
+        r->seguidas = 0;
+    r->seguidas = r->seguidas > 1 << 20 ? r->seguidas : r->seguidas + (int)n;
+    r->siguiente = x + n * d;
+    hechas = (int)n;
+    while (n > 0) { /* dos tramos como mucho: hasta el final del anillo y desde el principio */
+        const int m = n < resampler_buffer_size - p ? (int)n
+                                                    : resampler_buffer_size - p;
+        float *restrict z = r->buffer_in + p;
+        if (d == 1)
+            for (i = 0; i < m; i++)
+                z[i] = x[i] * (1.0f / 256.0f);
+        else if (d == 2)
+            for (i = 0; i < m; i++)
+                z[i] = x[i * 2] * (1.0f / 256.0f);
+        else
+            for (i = 0; i < m; i++)
+                z[i] = x[i * d] * (1.0f / 256.0f);
+        memcpy(z + resampler_buffer_size, z, m * sizeof(float));
+        x += m * d;
+        n -= m;
+        p = (p + m) & (resampler_buffer_size - 1);
+    }
+    r->write_pos = p;
+    return hechas;
+}
+
+/* NoitaLove2Vita: como resampler_mix_block_2, con un origen estereo: un remuestreador por canal, siempre a la par */
+int resampler_mix_block_2s(void *_r, void *_q, int *restrict dst, int n,
+                           float lvol, float rvol) {
+    resampler *r = (resampler *)_r, *q = (resampler *)_q;
+    int i;
+    const float *restrict s = r->buffer_out + r->read_pos;
+    const float *restrict t = q->buffer_out + q->read_pos;
+    if (n > r->read_filled)
+        n = r->read_filled;
+    if (n > resampler_buffer_size - r->read_pos)
+        n = resampler_buffer_size - r->read_pos;
+    for (i = 0; i < n; i++) {
+        dst[i * 2] = (int)((float)dst[i * 2] + s[i] * lvol * 16777216.0f);
+        dst[i * 2 + 1] =
+            (int)((float)dst[i * 2 + 1] + t[i] * rvol * 16777216.0f);
+    }
+    r->read_filled -= n;
+    q->read_filled -= n;
+    r->read_pos = q->read_pos = (r->read_pos + n) % resampler_buffer_size;
+    return n;
+}
+
+/* NoitaLove2Vita: del instrumento (mono) a la mezcla en una pasada, sin pasar por los almacenes del remuestreador.
+ * x: muestra en la que empieza la ventana; quedan: cuantas hay desde ella. Actualiza la fase y devuelve cuantas salidas ha hecho;
+ * en *usadas, cuantas muestras ha avanzado. Lee como mucho hasta la ultima de las que quedan. */
+static int directo_16(resampler *r, const short *restrict x, long quedan,
+                         int *restrict dst, int n, float lvol, float rvol,
+                         long *usadas) {
+    const float gi = lvol * 16777216.0f * (1.0f / 32768.0f), gd = rvol * 16777216.0f * (1.0f / 32768.0f);
+    unsigned long long pos = (unsigned long long)((double)r->phase * 4294967296.0);
+    const unsigned long long inc =
+        (unsigned long long)((double)r->phase_inc * 4294967296.0);
+    const unsigned long long fin = (unsigned long long)(quedan - 4) << 32;
+    int i = 0;
+#ifdef __ARM_NEON__
+    const float32x4_t GI = vdupq_n_f32(gi), GD = vdupq_n_f32(gd);
+    while (i + 4 <= n && pos + inc * 3 < fin) {
+        const unsigned long long p1 = pos + inc, p2 = p1 + inc, p3 = p2 + inc;
+        const short *xa = x + (unsigned)(pos >> 32), *xb = x + (unsigned)(p1 >> 32),
+                  *xc = x + (unsigned)(p2 >> 32), *xd = x + (unsigned)(p3 >> 32);
+        const int16x4x2_t ab = vtrn_s16(vld1_s16(xa), vld1_s16(xb)),
+                          cd = vtrn_s16(vld1_s16(xc), vld1_s16(xd));
+        const int32x2x2_t par = vtrn_s32(vreinterpret_s32_s16(ab.val[0]),
+                                         vreinterpret_s32_s16(cd.val[0])),
+                          imp = vtrn_s32(vreinterpret_s32_s16(ab.val[1]),
+                                         vreinterpret_s32_s16(cd.val[1]));
+        const int16x4_t e0 = vreinterpret_s16_s32(par.val[0]),
+                        e2 = vreinterpret_s16_s32(par.val[1]),
+                        e1 = vreinterpret_s16_s32(imp.val[0]),
+                        e3 = vreinterpret_s16_s32(imp.val[1]);
+        /* coeficientes por 2 en enteros de 32 bits: exactos y mas baratos que en coma flotante */
+        const int32x4_t k1 = vsubl_s16(e2, e0), d12 = vsubl_s16(e1, e2);
+        const int32x4_t k3 = vaddq_s32(vaddq_s32(vaddq_s32(d12, d12), d12),
+                                       vsubl_s16(e3, e0));
+        /* k2 = 2*s0 - 5*s1 + 4*s2 - s3 */
+        const int32x4_t k2 = vsubq_s32(
+            vmlal_n_s16(vmlsl_n_s16(vshll_n_s16(e0, 1), e1, 5), e2, 4),
+            vmovl_s16(e3));
+        uint32x4_t f = vcombine_u32(
+            vset_lane_u32((unsigned)p1, vdup_n_u32((unsigned)pos), 1),
+            vset_lane_u32((unsigned)p3, vdup_n_u32((unsigned)p2), 1));
+        const float32x4_t fx = vcvtq_n_f32_u32(f, 32), f2 = vmulq_f32(fx, fx);
+        const float32x4_t a = vmlaq_f32(vcvtq_n_f32_s32(vshll_n_s16(e1, 1), 1),
+                                        vcvtq_n_f32_s32(k1, 1), fx),
+                          b = vmlaq_f32(vcvtq_n_f32_s32(k2, 1),
+                                        vcvtq_n_f32_s32(k3, 1), fx);
+        const float32x4_t y = vmlaq_f32(a, f2, b);
+        int32x4x2_t z = vld2q_s32(dst + i * 2);
+        z.val[0] = vcvtq_s32_f32(vmlaq_f32(vcvtq_f32_s32(z.val[0]), y, GI));
+        z.val[1] = vcvtq_s32_f32(vmlaq_f32(vcvtq_f32_s32(z.val[1]), y, GD));
+        vst2q_s32(dst + i * 2, z);
+        __builtin_prefetch(xd + 96);
+        i += 4;
+        pos = p3 + inc;
+    }
+#endif
+    while (i < n && pos < fin) {
+        const short *s = x + (unsigned)(pos >> 32);
+        const float f = (float)(unsigned)pos * (1.0f / 4294967296.0f);
+        const float k1 = 0.5f * (s[2] - s[0]);
+        const float k2 = 0.5f * (2 * s[0] - 5 * s[1] + 4 * s[2] - s[3]);
+        const float k3 = 0.5f * (3 * (s[1] - s[2]) + s[3] - s[0]);
+        const float y = s[1] + f * (k1 + f * (k2 + f * k3));
+        dst[i * 2] = (int)((float)dst[i * 2] + y * gi);
+        dst[i * 2 + 1] = (int)((float)dst[i * 2 + 1] + y * gd);
+        i++;
+        pos += inc;
+    }
+    *usadas = (long)(pos >> 32);
+    r->phase = (float)((unsigned)pos & 0xffffff00u) * (1.0f / 4294967296.0f);
+    return i;
+}
+
+/* x apunta a la siguiente muestra sin leer (posicion pos); final limita el tramo. Devuelve las salidas hechas, o 0 si toca
+ * seguir por el camino normal; en *atras, cuanto cambia pos. */
+int resampler_direct_16(void *_r, const short *x, long pos, long final, int *restrict dst, int n, float lvol,
+                           float rvol, long *atras) {
+    resampler *r = (resampler *)_r;
+    const long p = pos - r->write_filled;
+    long usadas = 0;
+    int hechas;
+    if (r->quality != RESAMPLER_QUALITY_CUBIC || r->delay_added < 0 ||
+        r->siguiente != (const void *)x || r->seguidas < r->write_filled ||
+        final - p < 32)
+        return 0;
+    if (r->read_filled > 0) {
+        *atras = 0;
+        return resampler_mix_block_2(r, dst, n, lvol, rvol);
+    }
+    hechas = directo_16(r, x - r->write_filled, final - p, dst, n, lvol, rvol,
+                          &usadas);
+    if (!hechas)
+        return 0;
+    /* el almacen vuelve a tener lo justo para que quien pregunte por la muestra actual la encuentre */
+    x += usadas - r->write_filled;
+    r->write_filled = 0;
+    {
+        long q = final - (p + usadas);
+        if (q > 0)
+            q = resampler_write_block_16(r, x, q < 5 ? q : 5, 1);
+        else
+            r->write_filled = (int)q; /* paso mas largo que lo que queda: lo que sobra se salta tras el bucle */
+        *atras = p + usadas + q - pos;
+    }
+    return hechas;
+}
+
+/* NoitaLove2Vita: del instrumento (mono) a la mezcla en una pasada, sin pasar por los almacenes del remuestreador.
+ * x: muestra en la que empieza la ventana; quedan: cuantas hay desde ella. Actualiza la fase y devuelve cuantas salidas ha hecho;
+ * en *usadas, cuantas muestras ha avanzado. Lee como mucho hasta la ultima de las que quedan. */
+static int directo_8(resampler *r, const signed char *restrict x, long quedan,
+                         int *restrict dst, int n, float lvol, float rvol,
+                         long *usadas) {
+    const float gi = lvol * 16777216.0f * (1.0f / 256.0f), gd = rvol * 16777216.0f * (1.0f / 256.0f);
+    unsigned long long pos = (unsigned long long)((double)r->phase * 4294967296.0);
+    const unsigned long long inc =
+        (unsigned long long)((double)r->phase_inc * 4294967296.0);
+    const unsigned long long fin = (unsigned long long)(quedan - 8) << 32;
+    int i = 0;
+#ifdef __ARM_NEON__
+    const float32x4_t GI = vdupq_n_f32(gi), GD = vdupq_n_f32(gd);
+    while (i + 4 <= n && pos + inc * 3 < fin) {
+        const unsigned long long p1 = pos + inc, p2 = p1 + inc, p3 = p2 + inc;
+        const signed char *xa = x + (unsigned)(pos >> 32), *xb = x + (unsigned)(p1 >> 32),
+                  *xc = x + (unsigned)(p2 >> 32), *xd = x + (unsigned)(p3 >> 32);
+        const int16x4x2_t ab = vtrn_s16(vget_low_s16(vmovl_s8(vld1_s8(xa))), vget_low_s16(vmovl_s8(vld1_s8(xb)))),
+                          cd = vtrn_s16(vget_low_s16(vmovl_s8(vld1_s8(xc))), vget_low_s16(vmovl_s8(vld1_s8(xd))));
+        const int32x2x2_t par = vtrn_s32(vreinterpret_s32_s16(ab.val[0]),
+                                         vreinterpret_s32_s16(cd.val[0])),
+                          imp = vtrn_s32(vreinterpret_s32_s16(ab.val[1]),
+                                         vreinterpret_s32_s16(cd.val[1]));
+        const int16x4_t e0 = vreinterpret_s16_s32(par.val[0]),
+                        e2 = vreinterpret_s16_s32(par.val[1]),
+                        e1 = vreinterpret_s16_s32(imp.val[0]),
+                        e3 = vreinterpret_s16_s32(imp.val[1]);
+        /* coeficientes por 2 en enteros de 32 bits: exactos y mas baratos que en coma flotante */
+        const int32x4_t k1 = vsubl_s16(e2, e0), d12 = vsubl_s16(e1, e2);
+        const int32x4_t k3 = vaddq_s32(vaddq_s32(vaddq_s32(d12, d12), d12),
+                                       vsubl_s16(e3, e0));
+        /* k2 = 2*s0 - 5*s1 + 4*s2 - s3 */
+        const int32x4_t k2 = vsubq_s32(
+            vmlal_n_s16(vmlsl_n_s16(vshll_n_s16(e0, 1), e1, 5), e2, 4),
+            vmovl_s16(e3));
+        uint32x4_t f = vcombine_u32(
+            vset_lane_u32((unsigned)p1, vdup_n_u32((unsigned)pos), 1),
+            vset_lane_u32((unsigned)p3, vdup_n_u32((unsigned)p2), 1));
+        const float32x4_t fx = vcvtq_n_f32_u32(f, 32), f2 = vmulq_f32(fx, fx);
+        const float32x4_t a = vmlaq_f32(vcvtq_n_f32_s32(vshll_n_s16(e1, 1), 1),
+                                        vcvtq_n_f32_s32(k1, 1), fx),
+                          b = vmlaq_f32(vcvtq_n_f32_s32(k2, 1),
+                                        vcvtq_n_f32_s32(k3, 1), fx);
+        const float32x4_t y = vmlaq_f32(a, f2, b);
+        int32x4x2_t z = vld2q_s32(dst + i * 2);
+        z.val[0] = vcvtq_s32_f32(vmlaq_f32(vcvtq_f32_s32(z.val[0]), y, GI));
+        z.val[1] = vcvtq_s32_f32(vmlaq_f32(vcvtq_f32_s32(z.val[1]), y, GD));
+        vst2q_s32(dst + i * 2, z);
+        __builtin_prefetch(xd + 96);
+        i += 4;
+        pos = p3 + inc;
+    }
+#endif
+    while (i < n && pos < fin) {
+        const signed char *s = x + (unsigned)(pos >> 32);
+        const float f = (float)(unsigned)pos * (1.0f / 4294967296.0f);
+        const float k1 = 0.5f * (s[2] - s[0]);
+        const float k2 = 0.5f * (2 * s[0] - 5 * s[1] + 4 * s[2] - s[3]);
+        const float k3 = 0.5f * (3 * (s[1] - s[2]) + s[3] - s[0]);
+        const float y = s[1] + f * (k1 + f * (k2 + f * k3));
+        dst[i * 2] = (int)((float)dst[i * 2] + y * gi);
+        dst[i * 2 + 1] = (int)((float)dst[i * 2 + 1] + y * gd);
+        i++;
+        pos += inc;
+    }
+    *usadas = (long)(pos >> 32);
+    r->phase = (float)((unsigned)pos & 0xffffff00u) * (1.0f / 4294967296.0f);
+    return i;
+}
+
+/* x apunta a la siguiente muestra sin leer (posicion pos); final limita el tramo. Devuelve las salidas hechas, o 0 si toca
+ * seguir por el camino normal; en *atras, cuanto cambia pos. */
+int resampler_direct_8(void *_r, const signed char *x, long pos, long final, int *restrict dst, int n, float lvol,
+                           float rvol, long *atras) {
+    resampler *r = (resampler *)_r;
+    const long p = pos - r->write_filled;
+    long usadas = 0;
+    int hechas;
+    if (r->quality != RESAMPLER_QUALITY_CUBIC || r->delay_added < 0 ||
+        r->siguiente != (const void *)x || r->seguidas < r->write_filled ||
+        final - p < 32)
+        return 0;
+    if (r->read_filled > 0) {
+        *atras = 0;
+        return resampler_mix_block_2(r, dst, n, lvol, rvol);
+    }
+    hechas = directo_8(r, x - r->write_filled, final - p, dst, n, lvol, rvol,
+                          &usadas);
+    if (!hechas)
+        return 0;
+    /* el almacen vuelve a tener lo justo para que quien pregunte por la muestra actual la encuentre */
+    x += usadas - r->write_filled;
+    r->write_filled = 0;
+    {
+        long q = final - (p + usadas);
+        if (q > 0)
+            q = resampler_write_block_8(r, x, q < 5 ? q : 5, 1);
+        else
+            r->write_filled = (int)q; /* paso mas largo que lo que queda: lo que sobra se salta tras el bucle */
+        *atras = p + usadas + q - pos;
+    }
+    return hechas;
 }

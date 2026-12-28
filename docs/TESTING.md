@@ -2,6 +2,7 @@
 
 - PC: `tools/pc.sh nombre [opciones]`. Fotos en `work/fotos/nombre.png`.
 - Vita3K propio: `tools/vita3k.sh nombre SEGUNDOS "opciones"`. Usa la versión 4731 con OpenGL; la 4170 no deja leer la imagen.
+- **Consola:** `tools/vita.sh nombre SEGUNDOS "opciones"`, con permiso y turno. Usa `tools/va.sh` (vita-agent) y `tools/local.env`, que no va a git. Deja registro, medidas y dos fotos en `work/fotos/vita/`. Hay que instalar antes el VPK de pruebas.
 - Tutorial entero solo con botones de Vita: `--escena 2 --pasos 5000 --piloto`. Bien si llega a la lección 3000 y vuelve a la escena 1.
 - Menú: `--guion 100:x:4,400:x:4,560:aba:4,590:aba:4`.
 - Textos y dibujos: `NL2_IMAGENES=work/imagenes.bin` vuelca imágenes y escribe todos los textos con `[texto]`.
@@ -23,4 +24,7 @@
 - Las cifras de VRAM de Vita3K no valen (salen negativas).
 - Si Vita3K se cierra al arrancar, su caché de sombreadores puede estar dañada (`cache/shaders/NOIT0000x`).
 - Al tocar `src/vita_textos.cpp`, cambiar `MARCA` en `src/img.cpp` para rehacer la caché de imágenes.
+- vita-agent no vuelve a copiar un archivo idéntico a otro ya enviado: por eso `vita.sh` añade relleno a `prueba.txt`.
+- vita-agent manda L y R por la lectura ampliada del mando (`sceCtrlPeekBufferPositiveExt2`), no por la normal. El juego lee las dos.
+- Los tirones de 50 a 120 ms con el jugador automático son suyos: calcula el camino (`[camino] … para el juego N ms`).
 - Compilar para Vita tarda de 1 a 3 minutos: siempre en segundo plano.

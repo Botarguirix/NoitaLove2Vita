@@ -58,7 +58,8 @@ bool iniciar(const char*){ principal=sceKernelGetThreadId(); { SceUID v=sceKerne
     glViewport(0,0,960,544); glBase(); return true;
 }
 bool conGiro=false; bool cuadro(Mando& m){
-    SceCtrlData c{}; sceCtrlPeekBufferPositive(0,&c,1); uint32_t b=0;
+    SceCtrlData c{}; sceCtrlPeekBufferPositive(0,&c,1); uint32_t b=0; { SceCtrlData x{}; if(sceCtrlPeekBufferPositiveExt2(0,&x,1)>=0){ static uint32_t visto=0; const uint32_t g=(c.buttons&0xF00)<<8|(x.buttons&0xF00); if(g&~visto){ visto|=g; registro("[mando] gatillos: lectura normal %03x, ampliada %03x\n",(unsigned)(c.buttons&0xF00),(unsigned)(x.buttons&0xF00)); }
+        if(x.buttons&(SCE_CTRL_L1|SCE_CTRL_L2)) c.buttons|=SCE_CTRL_LTRIGGER; if(x.buttons&(SCE_CTRL_R1|SCE_CTRL_R2)) c.buttons|=SCE_CTRL_RTRIGGER; } }   // L y R llegan por una via u otra segun quien pulse: la consola, un mando o el control a distancia
     static const uint32_t t[][2]={{SCE_CTRL_UP,ARR},{SCE_CTRL_DOWN,ABA},{SCE_CTRL_LEFT,IZQ},{SCE_CTRL_RIGHT,DER},{SCE_CTRL_CROSS,CRUZ},{SCE_CTRL_CIRCLE,CIRC},{SCE_CTRL_SQUARE,CUAD},{SCE_CTRL_TRIANGLE,TRI},{SCE_CTRL_LTRIGGER,BOT_L},{SCE_CTRL_RTRIGGER,BOT_R},{SCE_CTRL_START,START},{SCE_CTRL_SELECT,SELECT}};
     for(auto& x:t) if(c.buttons&x[0]) b|=x[1];
     for(int p=0;p<2;p++) if(tactil&(1<<p)){ SceTouchData d{}; sceTouchPeek(p?SCE_TOUCH_PORT_BACK:SCE_TOUCH_PORT_FRONT,&d,1); for(unsigned i=0;i<d.reportNum;i++){ int x=d.report[i].x,y=d.report[i].y; if(p&&soloArriba&&(y<40||y>=420||x<120||x>=1800||(x>=820&&x<1100))) continue; b|=x<960?GAT_L:GAT_R; } }

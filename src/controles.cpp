@@ -16,6 +16,8 @@ template<class F> static void cada(int oi,F f){ for(Obj* o:M.hueco) if(o&&o->oi=
 template<class F> static void opcion(int oi,F f){ if(oi<1269||oi>1274||M.nCuadro!=E_GAMEOVER){ cada(oi,f); return; } bool conf=false; cada(1276,[&](Obj*){ conf=true; }); if((oi>=1273)==conf) for(Obj* o:M.hueco) if(o&&o->oi==oi&&!o->destr&&!o->muere) f(o); }
 static bool hay(int oi){ bool r=false; cada(oi,[&](Obj*){ r=true; }); return r; }
 static void centro(const Obj* o,float& x,float& y){ x=(float)(o->x-o->hx+o->w/2-M.sx); y=(float)(o->y-o->hy+o->h/2-M.sy); }
+// Con la mira fuera de todas las opciones, el boton la lleva a la mas cercana en vez de pulsar en el vacio. Dice si la ha movido
+static bool acerca(){ float bx=0,by=0,mejor=1e9f; bool encima=false; for(int oi:OPCIONES) opcion(oi,[&](Obj* o){ float x,y; centro(o,x,y); if(x<0||y<0||x>=320||y>=240) return; const float a=fabsf(x-fx),b=fabsf(y-fy); if(a<=o->w/2.f+2&&b<=o->h/2.f+2) encima=true; if(a+2*b<mejor){ mejor=a+2*b; bx=x; by=y; } }); if(encima||mejor>=1e9f) return false; fx=bx; fy=by; return true; }
 // De opcion en opcion: la mas cercana hacia ese lado, contando el doble lo que se desvia
 static void salta(int dx,int dy){ float bx=0,by=0,mejor=1e9f; for(int oi:OPCIONES) opcion(oi,[&](Obj* o){ float x,y; centro(o,x,y); if(x<0||y<0||x>=320||y>=240) return; float a=(x-fx)*dx+(y-fy)*dy,l=fabsf((x-fx)*dy)+fabsf((y-fy)*dx); if(a<4) return; float d=a+2*l; if(d<mejor){ mejor=d; bx=x; by=y; } }); if(mejor<1e9f){ fx=bx; fy=by; } }
 // Ayudas de punteria: el enemigo o gancho mas cercano a la mira, a menos de esa distancia de su borde
@@ -38,7 +40,7 @@ void controles(const Mando& m,uint32_t b,bool prueba,int px,int py,int pb){ arre
     bool izq=j&(CUAD|BOT_R),der=j&BOT_L; static float ux=-1,uy=-1; static bool mb0=false;
     if(m.mx!=ux||m.my!=uy||(m.mb&&!mb0)){ float h=mods.pantalla==1?480.f:544.f,w=mods.pantalla==1?640.f:mods.pantalla==2?960.f:h*4/3; if(ux>=0){ fx=(m.mx-(960-w)/2)*320/w; fy=(m.my-(544-h)/2)*240/h; } ux=m.mx; uy=m.my; } static int espera=0; static bool pend=false,fijo=false; if(m.mb&&!mb0){ espera=2; pend=true; } mb0=m.mb; if(m.mb&1) izq=true; if(m.mb&2) der=true;
     static bool pregunta=false; const bool preg=pausa&&hay(O_SI); if(preg&&(!pregunta||nuevo&CIRC)){ cada(O_NO,[&](Obj* o){ centro(o,fx,fy); }); if(pregunta) izq=true; } pregunta=preg;   // «Save Checkpoint and Quit?»: empieza en No, y el circulo es No
-    if(menu){ if(nuevo&ARR) salta(0,-1); if(nuevo&ABA) salta(0,1); if(nuevo&IZQ) salta(-1,0); if(nuevo&DER) salta(1,0); if(b&(CRUZ|CUAD|BOT_R)) izq=true; }
+    if(menu){ if(nuevo&ARR) salta(0,-1); if(nuevo&ABA) salta(0,1); if(nuevo&IZQ) salta(-1,0); if(nuevo&DER) salta(1,0); static bool movida=false; if(!(b&CRUZ)) movida=false; else if(nuevo&CRUZ) movida=acerca(); if((b&CRUZ&&!movida)||b&(CUAD|BOT_R)) izq=true; }
     if(!menu&&b&CRUZ){ if(dialogo) izq=true; if(es==E_TUTORIAL) cada(O_SEGUIR,[&](Obj* o){ centro(o,fx,fy); izq=true; }); }
     if(!izq&&!pend) fijo=false;
     if(ayuda&&!gn&&(izq||pend)&&!fijo&&!e.tecla[1]){ fijo=true; float x,y; bool d; if(cerca(14,x,y,d)&&!d){ fx=x; fy=y; espera=2; pend=true; } }   // un golpe o un toque que casi acierta, acierta

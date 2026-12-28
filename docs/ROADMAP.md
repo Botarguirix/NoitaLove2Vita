@@ -2,7 +2,7 @@
 
 Leyenda: ✅ visto en la Vita · 🖥️ solo en PC o Vita3K · ⬜ pendiente · ⚠️ estimación.
 
-**Estado (28-12-2026): los seis niveles, el final y los créditos se recorren en PC y en Vita3K, desde puntos de control, con un jugador automático que no muere y recibe ayudas en algunos jefes y pasos. Nada probado aún en la consola.** Cómo seguir: [CHECKPOINT](CHECKPOINT.md)
+**Estado (28-12-2026): funciona en una Vita real (.76) a 60 fps en tramos de unos 30 segundos de los seis niveles y del final. El recorrido entero, con jugador automático que no muere y recibe ayudas, está hecho en PC y en Vita3K. Falta que lo juegue una persona.** Cómo seguir: [CHECKPOINT](CHECKPOINT.md)
 
 ## Decisiones del usuario
 | Decisión | Resultado |
@@ -10,7 +10,7 @@ Leyenda: ✅ visto en la Vita · 🖥️ solo en PC o Vita3K · ⬜ pendiente ·
 | Ruta | ✔ Motor propio que lee los archivos originales + vitaGL ([VIABILIDAD](VIABILIDAD.md)) |
 | fps | ✔ 60 fijos |
 | Repositorio | ✔ Privado; se sube al acabar cada hito (autorizado el 28-12-2026) |
-| Descargar DUMB (reproductor de música, el mismo que usa el juego) | ✔ Autorizado el 28-12-2026. Copia sin cambios en `terceros/dumb` (commit 396caa4) |
+| Descargar DUMB (reproductor de música, el mismo que usa el juego) | ✔ Autorizado el 28-12-2026. Copia en `terceros/dumb`, con la mezcla acelerada para la Vita (commit 396caa4) |
 | Reparto de controles | Programado, ver [CONTROLES](CONTROLES.md) |
 
 ## Fases
@@ -18,12 +18,12 @@ Leyenda: ✅ visto en la Vita · 🖥️ solo en PC o Vita3K · ⬜ pendiente ·
 |---|---|---|
 | F0 | Copia comprobada, motor identificado, informe y controles propuestos | 🖥️ |
 | F1 | Lector de `nl2.exe` y `nl2.wgm`: 15 escenas, 3600 imágenes y los sonidos se leen, y también las 24 canciones con sus instrumentos | 🖥️ |
-| F2 | Introducción, título, menú y tutorial completo | 🖥️ |
-| F3 | Vita3K propio en `work/vita3k`: arranca y se completa el tutorial. Falta ver la ampliación a pantalla en la ventana | 🖥️ en parte |
-| F4 | Controles completos: botones, mira, táctil, panel trasero, giro y ayudas. Todo comprobado en PC con entradas simuladas; falta la mano de una persona | 🖥️ |
+| F2 | Introducción, título, menú y tutorial completo | Introducción, título y menú ✅; tutorial 🖥️ |
+| F3 | Vita3K propio en `work/vita3k`: arranca y se completa el tutorial. La ampliación a pantalla ya se ha visto bien en la consola | 🖥️ |
+| F4 | Controles completos: botones, mira, táctil, panel trasero, giro y ayudas. Todo comprobado en PC con entradas simuladas; falta la mano de una persona | Botones, L + R, pausa y menús ✅ (pulsados a distancia); mira, táctil, panel trasero y giro 🖥️ |
 | F5 | Niveles 1 a 6 y final, con jefes, escenas, créditos, desbloqueos, Game Over, récords y guardado: recorridos en PC por el jugador automático (ver «Cómo se comprobó»). Falta que los juegue una persona | 🖥️ en parte |
 | F6 | **Juego al 100 % en Vita3K**, comparado con el original | ⬜ |
-| F7 | Consola real: instalar, medir y recorrer todos los niveles a 60 fps | ⬜ |
+| F7 | Consola real: instalar, medir y recorrer todos los niveles a 60 fps | ✅ en parte: instalado y medido en los seis niveles y el final; falta recorrerlos enteros |
 | F8 | Pantalla de carga, LiveArea, fuentes en MODS, logros locales | ⬜ |
 | F9 | Experimento de pantalla completa 480×272 a ×2 | ⬜ |
 | F10 | Publicación: VPK público solo con el motor, programa para sacar el VPK personal desde la copia propia y README al día (guías comunes [35](https://github.com/Botarguirix/VitaComun4Claude/blob/main/conocimiento/35_HERRAMIENTA_DEL_VPK_PERSONAL.md) y [36](https://github.com/Botarguirix/VitaComun4Claude/blob/main/conocimiento/36_RELEASE_VPK_PUBLICO_HERRAMIENTA_Y_README.md)). Pide permiso aparte | ⬜ |
@@ -40,8 +40,8 @@ Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimiento
 - El jefe del nivel 4 (300 puntos) cae sin ayuda: hay que mantener R y pasar la mira por los dos electrodos y su brazo.
 
 ## Riesgos abiertos
-- Coste de la música: en el PC, las canciones 9 y 13 cuestan el doble o más que el resto. En la Vita puede pasar de 1 ms por frame; hay que medirlo en la consola. Si se pasa: menos voces a la vez o interpolación más simple.
-- Velocidad de la lógica en los niveles 3, 5 y 6: solo se sabrá en la consola.
+- Coste de la música en la Vita, a 444 MHz: en los tramos medidos de los niveles, 1 ms por fotograma o menos. Pasan de 1 ms de media cuatro canciones: la 13 (jefe del final, 1,8), la 9 (créditos, 1,4), la 22 (jefe del nivel 6, 1,3) y la 16 (jefe del nivel 4, 1,1). Medidas solas, sin jugar. No quitan fps: van en otro núcleo. Se puede seguir con los instrumentos en estéreo y los bucles cortos.
+- Partidas largas en la consola: sin probar. Los tramos medidos duran unos 30 segundos.
 - 564 imágenes sin localizar todavía (probablemente marcadores y cajas de texto).
 - Disco del PC: quedaban 15 GB libres de 476.
 
@@ -52,6 +52,7 @@ Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimiento
 | 28-12-2026 | jugar `4d0872783e8136eb…`, pruebas `337a2f1ec4cc25b1…` | montón 15,9 de 96 MiB en el nivel 1, medido antes de sonar la canción; total sin medir | sin medir (Vita3K da cifras falsas) | sin medir en consola; en Vita3K, música ~1-2 ms por bloque de 21 ms | sin medir | 60 pasos/s en Vita3K; no vale como velocidad | — | 🖥️ música original y comienzo del nivel 1 |
 | 28-12-2026 | jugar `edae4767c3e4c692…`, pruebas `986a1ae30437e176…` | montón 17,7 de 96 MiB como máximo en los niveles 1 a 6 y el final; total sin medir | sin medir (Vita3K da cifras falsas) | sin medir en consola | sin medir | 60 pasos/s en Vita3K con el PC cargado; no vale como velocidad | — | 🖥️ 40 s de cada nivel y del final en Vita3K sin fallos; juego entero en PC |
 | 28-12-2026 | jugar `b700d92ddea59587…`, pruebas `36b15ff7bf5457d3…` | montón 17,4 de 96 MiB en el nivel 6; total sin medir | sin medir | sin medir | sin medir | — | — | Arreglo de Almond en el nivel 6 y su nuevo mando para volar |
+| 28-12-2026 | jugar `0da7c65c11c58ea4…`, pruebas `18a09e35f79ff278…` | 273 MiB reservados en total; montón 17,7 de 96 | 21,9 MiB de texturas y dibujo dentro de los 96 de vitaGL. **vitaGL y el sistema reservan los 112 enteros** | de 0,4 a 1,0 ms por fotograma en los niveles (el nivel 1 y el 2, 0,8 y 0,6) | 28 / 7 / 1 / 15 % como máximo | 59,9 a 60. Lógica 1,7-3,6 ms y dibujo 0,6-1,4 ms de 16,7 | 444/222 (los pone el juego) | ✅ Vita .76, 7 tramos con jugador automático. Los únicos fotogramas largos: la carga del nivel y el cálculo de ruta del jugador automático |
 
 ## Fallos del juego original corregidos
 - **Nivel 6 con Almond:** al seguir desde el segundo punto de control, tras vencer al robot falta la regla que abre la pantalla (Xoda y Rilo la tienen) y la partida se queda encerrada. El port pone el mismo límite que usan ellos. Deducido de las reglas del juego; no se ha comparado con el original en marcha. `[arreglo]` en el registro.
