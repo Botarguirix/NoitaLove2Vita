@@ -1,0 +1,51 @@
+// Arranque y bucle: 60 pasos por segundo. Admite pruebas sin mirar la pantalla (--pasos, --fotos, --guion, --raton).
+#include "motor.h"
+#include "plat.h"
+#include "img.h"
+#include "mods.h"
+#include <algorithm>
+#include <cstdlib>
+#include <map>
+#ifdef __vita__
+#define CARPETA_DATOS "ux0:data/noitulove2"
+#endif
+struct Orden { uint32_t ini,fin,b; }; static std::vector<Orden> guion; static std::vector<uint32_t> fotos; struct Toque { uint32_t ini,fin; int x,y,b; }; static std::vector<Toque> toques;
+static uint32_t boton(const std::string& s){ static const struct{ const char* n; uint32_t b; } T[]={{"arr",plat::ARR},{"aba",plat::ABA},{"izq",plat::IZQ},{"der",plat::DER},{"x",plat::CRUZ},{"o",plat::CIRC},{"c",plat::CUAD},{"t",plat::TRI},{"l",plat::BOT_L},{"r",plat::BOT_R},{"start",plat::START},{"select",plat::SELECT}}; for(auto& t:T) if(s==t.n) return t.b; return 0; }
+static void pulsa(int k,bool v){ Entrada& e=M.ent; if(v&&!e.tecla[k]){ e.tecla[k]=1; e.pulsada[k]=M.tic+1; e.alguna=true; } else if(!v) e.tecla[k]=0; }
+// Los botones de la Vita se convierten en las teclas y el raton del original
+static void entrada(const plat::Mando& m,uint32_t b,uint32_t t){ Entrada& e=M.ent; e.alguna=false; e.clic=0; static float fx=160,fy=120; static float ux=-1,uy=-1; static bool mb0=false;
+    pulsa(37,b&plat::IZQ); pulsa(39,b&plat::DER); pulsa(38,b&(plat::ARR|plat::CRUZ)); pulsa(40,b&plat::ABA); pulsa(13,b&plat::START); e.jug=(e.tecla[38]?1:0)|(e.tecla[40]?2:0)|(e.tecla[37]?4:0)|(e.tecla[39]?8:0);
+    if((int)fx!=e.ratX) fx=(float)e.ratX; if((int)fy!=e.ratY) fy=(float)e.ratY;   // el juego puede mover la mira
+    auto zona=[](float v){ float a=fabsf(v); return a<.18f?0.f:(v<0?-1.f:1.f)*(a-.18f)/.82f; }; float rx=zona(m.rx),ry=zona(m.ry),k=(2.f+mods.puntero*1.2f)*(.35f+.65f*sqrtf(rx*rx+ry*ry)); fx+=rx*k; fy+=ry*k;
+    bool izq=b&(plat::CUAD|plat::BOT_R),der=b&(plat::BOT_L|plat::CIRC); if(m.mx!=ux||m.my!=uy||(m.mb&&!mb0)){ float h=mods.pantalla==1?480.f:544.f,w=mods.pantalla==1?640.f:mods.pantalla==2?960.f:h*4/3; if(ux>=0){ fx=(m.mx-(960-w)/2)*320/w; fy=(m.my-(544-h)/2)*240/h; } ux=m.mx; uy=m.my; } mb0=m.mb; if(m.mb&1) izq=true; if(m.mb&2) der=true;
+    for(auto& q:toques) if(t>=q.ini&&t<q.fin){ fx=(float)q.x; fy=(float)q.y; if(q.b&1) izq=true; if(q.b&2) der=true; }
+    fx=std::max(0.f,std::min(319.f,fx)); fy=std::max(0.f,std::min(239.f,fy)); e.ratX=(int)fx; e.ratY=(int)fy; if(izq&&!e.tecla[1]) e.clic|=1; if(der&&!e.tecla[2]) e.clic|=2; pulsa(1,izq); pulsa(2,der); }
+int main(int n,char** a){ std::vector<std::string> ar; for(int i=1;i<n;i++) ar.push_back(a[i]); uint32_t pasos=0,lista=0; int esc0=0; bool mudo=false,rapido=false,resumen=false;
+#ifdef __vita__
+    std::string datos=CARPETA_DATOS "/data/",salida=CARPETA_DATOS; ar.clear(); if(FILE* f=fopen(CARPETA_DATOS "/prueba.txt","rb")){ char b[2000]={}; size_t k=fread(b,1,1999,f); fclose(f); std::string t; for(size_t i=0;i<=k;i++){ if(i==k||b[i]<=' '){ if(!t.empty()) ar.push_back(t); t.clear(); } else t+=b[i]; } }   // pruebas a distancia
+#else
+    std::string datos="C:/Program Files (x86)/Steam/steamapps/common/Noitu Love 2 Devolution/",salida="work/fotos"; if(const char* g=getenv("NL2_DATOS")) datos=g;
+#endif
+    auto trozos=[](const std::string& f,auto g){ for(size_t p=0;p<f.size();){ size_t q=f.find(',',p); if(q==std::string::npos) q=f.size(); g(f.substr(p,q-p)); p=q+1; } };
+    for(size_t i=0;i<ar.size();i++){ const std::string s=ar[i]; auto V=[&]{ return i+1<ar.size()?ar[++i]:std::string(); }; if(s=="--datos") datos=V(); else if(s=="--pasos") pasos=atoi(V().c_str()); else if(s=="--escena") esc0=atoi(V().c_str()); else if(s=="--rapido") rapido=true; else if(s=="--mudo") mudo=true; else if(s=="--resumen") resumen=true; else if(s=="--salida") salida=V(); else if(s=="--lista") lista=atoi(V().c_str()); else if(s=="--perfil") evPerfilInicia();
+        else if(s=="--fotos") trozos(V(),[&](std::string o){ unsigned d=0,h=0,c=1; int k=sscanf(o.c_str(),"%u-%u/%u",&d,&h,&c); if(k<2) h=d; for(;d<=h&&c;d+=c) fotos.push_back(d); });   // 100 o 0-600/60
+        else if(s=="--raton") trozos(V(),[&](std::string o){ unsigned t=0,d=4; int x=0,y=0,b=0; if(sscanf(o.c_str(),"%u:%d:%d:%d:%u",&t,&x,&y,&b,&d)>=3) toques.push_back({t,t+d,x,y,b}); });   // tic:x:y[:botones[:dura]]
+        else if(s=="--guion") trozos(V(),[&](std::string o){ unsigned t=0,d=4,cada=0,veces=1; char n[16]=""; if(sscanf(o.c_str(),"%u:%15[a-z]:%u:%u:%u",&t,n,&d,&cada,&veces)<2) return; for(unsigned i=0;i<veces;i++) guion.push_back({t+i*cada,t+i*cada+d,boton(n)}); }); }   // tic:boton[:dura[:cada:veces]]
+    if(!plat::iniciar("Noitu Love 2: Devolution")) return 1; if(rapido) plat::sinEspera(); plat::registro("[inicio] Noitu Love 2 Vita, datos en %s\n",datos.c_str()); double t0=plat::segundos(); if(!M.abrir(datos)){ plat::registro("[error] falta nl2.exe en %s\n",datos.c_str()); plat::cerrar(); return 1; } plat::registro("[inicio] datos leidos en %.2f s: %d imagenes, %d escenas, %d sonidos\n",plat::segundos()-t0,M.ccn.nImagenes(),M.ccn.nCuadros,M.ccn.nSonidos());
+    if(resumen){ int im=0,mal=0,so=0,sm=0,es=0; for(int i=0;i<M.ccn.nImagenes();i++) if(M.ccn.medida(i).w){ Imagen q; if(M.ccn.imagen(i,q)&&q.px.size()==(size_t)q.w*q.h*4) im++; else mal++; } for(int i=0;i<M.ccn.nSonidos();i++) if(M.ccn.haySonido(i)){ Sonido q; if(M.ccn.sonido(i,q)&&!q.pcm.empty()) so++; else sm++; } for(int i=0;i<M.ccn.nCuadros;i++){ Cuadro c; if(M.ccn.cuadro(i,c)) es++; } plat::registro("[resumen] escenas %d, imagenes %d (mal %d), sonidos %d (mal %d)\n",es,im,mal,so,sm); plat::cerrar(); return 0; }
+    dibInicia(); modsInicia(); modAbre(M.dirDatos+"nl2.wgm"); if(!rapido) sonInicia(); else if(mudo) sonMudo(); if(!salida.empty()&&!fotos.empty()) plat::carpeta(salida); if(!M.entra(esc0)) return 1;
+    // La logica va siempre a 60 pasos por segundo; si un cuadro llega tarde se dan los pasos que falten sin dibujarlos
+    plat::Mando m; double lg=0,db=0,pr=0,pl=0,pd=0,reloj=plat::segundos(),tv=reloj; int c=0,cd=0,sinDib=0; double fps=60,msm=0; uint32_t sel=0; int largos=0;
+    for(uint32_t t=0;!pasos||t<pasos;t++){ if(!plat::cuadro(m)) break; uint32_t ex=0; for(auto& g:guion) if(t>=g.ini&&t<g.fin) ex|=g.b; uint32_t tot=m.b|ex|(m.lx<-.5f?plat::IZQ:0)|(m.lx>.5f?plat::DER:0)|(m.ly<-.6f?plat::ARR:0)|(m.ly>.5f?plat::ABA:0),pu=tot&~sel; sel=tot; double a0=plat::segundos();
+        if(!modsPaso(pu)){ entrada(m,modsTraga(tot)?0:tot,t); if(!M.paso()) break; } double a1=plat::segundos(); lg+=a1-a0; pl=std::max(pl,a1-a0); c++;
+        if(mudo&&rapido) sonMudoPaso(); reloj+=1/60.; bool foto=std::find(fotos.begin(),fotos.end(),t)!=fotos.end(); if(!rapido&&!foto&&a1-reloj>1/60.&&sinDib<2&&!modsAbierto()){ sinDib++; continue; } if(a1-reloj>.1) reloj=a1; sinDib=0;
+        double a2=plat::segundos(); dondeVa=4; dibCuadro(); dibRemata(fps,msm); dondeVa=0; double a3=plat::segundos(); plat::presentar(); double a4=plat::segundos(); db+=a3-a2; pr+=a4-a3; pd=std::max(pd,a3-a2); cd++; if(a4-tv>.025) largos++;
+        fps+=(1/std::max(1e-3,a4-tv)-fps)*.05; msm+=((a1-a0+a3-a2)*1000-msm)*.05; imgFondo(msm<9); tv=a4; if(!rapido&&reloj>a4+1/60.) plat::duerme((int)((reloj-a4-1/60.)*1000));
+        if(foto){ char b[300]; snprintf(b,300,"%s/%06u.bmp",salida.c_str(),(unsigned)t); dibFoto(b); }
+#ifndef __vita__
+        if(const char* q=getenv("NL2_GLOB")){ static std::map<int,double> an; for(const char* p=q;p;p=strchr(p,','),p=p?p+1:p){ int i=atoi(p); double v=i>=0&&i<(int)M.glob.size()?aDob(M.glob[i]):0; if(!an.count(i)||an[i]!=v){ an[i]=v; plat::registro("[glob] %u $%d = %g\n",(unsigned)t,i,v); } } }
+        if(const char* q=getenv("NL2_MIRA")) if(t%(getenv("NL2_CADA")?atoi(getenv("NL2_CADA")):20)==0){ int oi=atoi(q); for(auto* l:M.listas) if(l->oi==oi) for(Obj* o=l->prim;o;o=o->sig){ std::string s; for(int i=0;i<26;i++){ char z[40]; snprintf(z,40,"%g ",aDob(o->val[i])); s+=z; } plat::registro("[mira] %u #%d (%d,%d) fl %x an %d img %d dir %d vel %d cap %d vis %d cnt %g: %s\n",(unsigned)t,o->num,o->x,o->y,o->fl,o->an,o->img,o->dir,o->mVel,o->capa,o->vis,aDob(o->cnt),s.c_str()); } }
+#endif
+        if(lista&&t==lista) for(size_t k=0;k<M.capas.size();k++){ plat::registro("[capa] %d filtro %x fl %x coef %g %g vis %d scroll %d,%d\n",(int)k,M.capas[k].filtro,M.capas[k].flags,M.capas[k].cx,M.capas[k].cy,M.capas[k].vis,M.sx,M.sy); auto di=[&](Obj* o,const char* q){ plat::registro("[%s] %s oi %d t%d (%d,%d) %dx%d an %d dir %d img %d vis %d tinta %d filtro %x cnt %g txt '%s'\n",q,o->inf->nombre.c_str(),o->oi,o->tipo,o->x-M.sx,o->y-M.sy,o->w,o->h,o->an,o->dir,o->img,o->vis,o->tinta,o->filtro,aDob(o->cnt),utf8(o->txt).c_str()); }; for(Obj* o:M.alFondo[k]) di(o,"fondo"); for(Obj* o=M.capas[k].atras;o;o=o->zDel) di(o,"obj"); }
+        if(c>=600||t+1==pasos){ double L=lg*1000/c,D=db*1000/std::max(1,cd),P=pr*1000/std::max(1,cd); const char* que=cd*100>=c*97?"a 60":L*c/cd+D>15?(L*c/cd>D?"[CPU-bound] eventos del juego":"[CPU-bound] preparar el dibujo"):P>4?"[GPU-bound] espera a la grafica":"[bandwidth-bound] lecturas o subidas a mitad de juego"; plat::registro("[ritmo] paso %u escena %d, %d objetos, %d de %d pasos dibujados (%d largos), %s: logica %.2f ms (max %.1f), dibujo %.2f ms (max %.1f), espera %.2f ms | %s | %s\n",(unsigned)t,M.nCuadro,M.nObj,cd,c,largos,que,L,pl*1000,D,pd*1000,P,dibEstado().c_str(),sonEstado().c_str()); evPerfilSaca(); std::string me=plat::memoria(); if(!me.empty()) plat::registro("[memoria] %s\n",me.c_str()); lg=db=pr=pl=pd=0; c=cd=largos=0; }
+    } sonParaTodo(); imgGuarda(); plat::registro("[fin] tic %u\n",(unsigned)M.tic); plat::cerrar(); return 0; }
