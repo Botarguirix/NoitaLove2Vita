@@ -29,12 +29,15 @@ Leyenda: ✅ visto en la Vita · 🖥️ solo en PC o Vita3K · ⬜ pendiente ·
 | F10 | Publicación: VPK público solo con el motor, programa para sacar el VPK personal desde la copia propia y README al día (guías comunes [35](https://github.com/Botarguirix/VitaComun4Claude/blob/main/conocimiento/35_HERRAMIENTA_DEL_VPK_PERSONAL.md) y [36](https://github.com/Botarguirix/VitaComun4Claude/blob/main/conocimiento/36_RELEASE_VPK_PUBLICO_HERRAMIENTA_Y_README.md)). Pide permiso aparte | ⬜ |
 
 ## Personajes que hay que probar
-Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimientos propios. Xoda: juego entero 🖥️. Rilo y Almond: 16 000 pasos (4,5 minutos) desde el principio de cada nivel, sin caídas 🖥️; el juego entero con ellos, ⬜. El nivel 4 se juega siempre con Xoda.
+Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimientos propios. Xoda: juego entero 🖥️. Rilo y Almond: niveles 1, 2, 3, 5, 6 y final terminados por el jugador automático, con ayuda en los jefes 🖥️. El nivel 4 se juega siempre con Xoda.
 
 ## Cómo se comprobó el juego entero (y qué no prueba)
-- Cada nivel se empezó desde un punto de control y se siguió hasta su final; no es una sola partida seguida.
+- Los niveles se empezaron desde un punto de control y se siguieron hasta su final. Además, desde el principio y seguidos: Xoda 1, 2 y 3; Almond 1 y 2; Rilo el 1 en la dificultad más alta. No hay aún una sola partida de principio a fin.
 - El jugador automático no pierde vida. Cuando se atasca, se le lleva por el camino libre (`[empujon]`); si no daña a un jefe en 35 segundos, se le quita vida al jefe (`[ayuda]`). Todo queda anotado en el registro.
 - Sirve para ver que reglas, jefes, escenas y dibujos funcionan. **No demuestra** que cada paso y cada jefe se puedan superar a mano: eso hay que jugarlo.
+
+- En Vita3K, con Xoda y desde un punto de control: los seis niveles terminados sin caídas (VPK `986a1ae30437e176…`).
+- El jefe del nivel 4 (300 puntos) cae sin ayuda: hay que mantener R y pasar la mira por los dos electrodos y su brazo.
 
 ## Riesgos abiertos
 - Coste de la música: en el PC, las canciones 9 y 13 cuestan el doble o más que el resto. En la Vita puede pasar de 1 ms por frame; hay que medirlo en la consola. Si se pasa: menos voces a la vez o interpolación más simple.
@@ -48,6 +51,10 @@ Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimiento
 | 28-12-2026 | jugar `861682fc34388cfd…`, pruebas `4e78c2556520a5ec…` | montón 9,1 de 96 MiB; total sin medir | sin medir (Vita3K da cifras falsas) | sin medir | sin medir | 60 pasos/s en Vita3K; no vale como velocidad | — | 🖥️ tutorial completo |
 | 28-12-2026 | jugar `4d0872783e8136eb…`, pruebas `337a2f1ec4cc25b1…` | montón 15,9 de 96 MiB en el nivel 1, medido antes de sonar la canción; total sin medir | sin medir (Vita3K da cifras falsas) | sin medir en consola; en Vita3K, música ~1-2 ms por bloque de 21 ms | sin medir | 60 pasos/s en Vita3K; no vale como velocidad | — | 🖥️ música original y comienzo del nivel 1 |
 | 28-12-2026 | jugar `edae4767c3e4c692…`, pruebas `986a1ae30437e176…` | montón 17,7 de 96 MiB como máximo en los niveles 1 a 6 y el final; total sin medir | sin medir (Vita3K da cifras falsas) | sin medir en consola | sin medir | 60 pasos/s en Vita3K con el PC cargado; no vale como velocidad | — | 🖥️ 40 s de cada nivel y del final en Vita3K sin fallos; juego entero en PC |
+| 28-12-2026 | jugar `b700d92ddea59587…`, pruebas `36b15ff7bf5457d3…` | sin medir | sin medir | sin medir | sin medir | — | — | Arreglo de Almond en el nivel 6 y su nuevo mando para volar |
+
+## Fallos del juego original corregidos
+- **Nivel 6 con Almond:** al seguir desde el segundo punto de control, tras vencer al robot falta la regla que abre la pantalla (Xoda y Rilo la tienen) y la partida se queda encerrada. El port pone el mismo límite que usan ellos. Deducido de las reglas del juego; no se ha comparado con el original en marcha. `[arreglo]` en el registro.
 
 ## Recortes hechos (desactivables)
 Ninguno.

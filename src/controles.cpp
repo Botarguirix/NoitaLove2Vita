@@ -21,7 +21,11 @@ static void salta(int dx,int dy){ float bx=0,by=0,mejor=1e9f; for(int oi:OPCIONE
 // Ayudas de punteria: el enemigo o gancho mas cercano a la mira, a menos de esa distancia de su borde
 bool enemigo(const Obj* o);
 static bool cerca(float radio,float& bx,float& by,bool& dentro){ float mejor=1e9f; dentro=false; for(Obj* o:M.hueco) if(o&&o->vis&&!o->destr&&!o->muere&&(o->oi==106||o->oi==761||enemigo(o))){ float x,y; centro(o,x,y); if(x<0||y<0||x>319||y>239) continue; const float a=std::min(o->w/2.f,16.f),h=std::min(o->h/2.f,16.f),d=hypotf(std::max(0.f,fabsf(x-fx)-a),std::max(0.f,fabsf(y-fy)-h)),k=d+.1f*hypotf(x-fx,y-fy); if(d<=radio&&k<mejor){ mejor=k; bx=x; by=y; dentro=d<=0; } } return mejor<1e9f; }
-void controles(const Mando& m,uint32_t b,bool prueba,int px,int py,int pb){ Entrada& e=M.ent; e.alguna=false; e.clic=0; static uint32_t antes=0; const uint32_t nuevo=b&~antes; antes=b; const int es=M.nCuadro; static int escena=-1;
+// Fallo del juego original: con Almond, al seguir desde el segundo punto de control del nivel 6, ninguna regla abre la pantalla tras vencer al
+// robot (Xoda y Rilo si la tienen) y la partida se queda encerrada. Se pone el mismo limite que usan ellos: ancho del nivel menos 176.
+static void arreglaNivel6(){ if(M.nCuadro!=9) return; bool libre=false; cada(149,[&](Obj* o){ libre=libre||aDob(o->val[0])==8; });
+    if(libre) for(Obj* o:M.hueco) if(o&&o->oi==109&&!o->destr&&aDob(o->val[3])==5264){ o->val[3]=Num(8120-176); registro("[arreglo] nivel 6: se abre el paso tras el robot\n"); } }
+void controles(const Mando& m,uint32_t b,bool prueba,int px,int py,int pb){ arreglaNivel6(); Entrada& e=M.ent; e.alguna=false; e.clic=0; static uint32_t antes=0; const uint32_t nuevo=b&~antes; antes=b; const int es=M.nCuadro; static int escena=-1;
     const bool nivel=es>=E_NIVEL1&&es<=E_FINAL,pausa=nivel&&!M.glob.empty()&&aDob(M.glob[0])!=0,menu=es==E_TITULO||es==E_SUPERADO||es==E_GAMEOVER||es==E_RECORDS||(pausa&&hay(O_SI)),dialogo=!menu&&(es==E_ESCENAS||hay(O_SALTAR));
     static uint32_t retenido=0; if(menu) retenido=b; else retenido&=b; const uint32_t j=menu?0:b&~retenido;   // lo pulsado en un menu no pasa al juego hasta soltarlo
     pulsa(37,j&IZQ); pulsa(39,j&DER); pulsa(38,j&(ARR|CRUZ)); pulsa(40,j&ABA); pulsa(13,b&START||(es==E_SUPERADO&&b&CRUZ)); pulsa(27,(b&START&&es==E_TUTORIAL)||(b&CIRC&&(pausa||es==E_RECORDS||es==E_SUPERADO)));
@@ -46,6 +50,10 @@ void controles(const Mando& m,uint32_t b,bool prueba,int px,int py,int pb){ Entr
     static int rec=0; static float ry0=0; if(q&&!gn&&M.glob.size()>24&&aDob(M.glob[24])==3&&es!=7&&es!=E_TUTORIAL){ if(nuevo&TRI&&!rec){ rec=5; ry0=fy; } q=0; }   // Almond: el triangulo recarga (el original pide llevar la mira al borde de abajo)
     if(q&&!gn){ gd=q; gn=1; gx0=fx; gy0=fy; }
     if(rec){ rec--; fy=rec?239.f:ry0; e.ratY=(int)fy; der=false; }
+    // Almond se levanta a si mismo: el original pide el boton derecho justo encima de el y arrastrar. Con el circulo mantenido y una direccion se hace solo
+    static int car=0; static float cx0=0,cy0=0; if(j&CIRC&&nivel&&!pausa&&!dialogo&&es!=7&&M.glob.size()>24&&aDob(M.glob[24])==3){ float x=-1,y=0; cada(179,[&](Obj* o){ centro(o,x,y); });
+        if(x>=0){ if(!car){ cx0=fx; cy0=fy; } car++; float dx=0,dy=0; if(car>4){ dx=b&IZQ?-44.f:b&DER?44.f:0.f; dy=b&ARR?-44.f:b&ABA?44.f:0.f; } fx=std::max(0.f,std::min(319.f,x+dx)); fy=std::max(0.f,std::min(230.f,y+dy)); e.ratX=(int)fx; e.ratY=(int)fy; izq=false; der=car>2; } }
+    else if(car){ car=0; fx=cx0; fy=cy0; e.ratX=(int)fx; e.ratY=(int)fy; }
     if(gn){ const int d=gn>=3?52:0; e.ratX=(int)gx0+(gd==IZQ?-d:gd==DER?d:0); e.ratY=(int)gy0+(gd==ARR?-d:gd==ABA?d:0); der=gn<=5; if(++gn>7){ gn=0; e.ratX=(int)gx0; e.ratY=(int)gy0; fx=gx0; fy=gy0; } }
     if(izq&&!e.tecla[1]) e.clic|=1; if(der&&!e.tecla[2]) e.clic|=2; pulsa(1,izq); pulsa(2,der); }
 void controlesLista(){ for(int oi:OPCIONES) opcion(oi,[&](Obj* o){ float x,y; centro(o,x,y); registro("[opcion] %d %s en %.0f,%.0f (%dx%d)\n",oi,o->inf->nombre.c_str(),x,y,o->w,o->h); }); }

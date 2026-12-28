@@ -11,6 +11,9 @@
   - `--glob`: 9 nivel (0 a 6), 17 dificultad, 19 continuaciones, 22 punto de control (el nivel 1 solo tiene 0 y 1), 24 personaje (0 Xoda, 1 Rilo, 3 Almond).
   - `--empuja N`: tras N pasos sin avanzar lo lleva por el camino libre y ayuda contra los jefes; lo anota.
   - `NL2_META=5670,1290,6000,1300`: metas a mano; hacen falta en la bajada del nivel 6 (punto 2). `NL2_MAPA=1` dibuja los huecos en el registro.
+  - `NL2_AYUDA=700`: ayuda contra el jefe cada 700 pasos aunque ya le haga daño (jefes con cuenta atrás de Rilo).
+  - `NL2_PON=paso,x,y` coloca al personaje; `NL2_TRAZA=desde-hasta` anota su posición en cada paso.
+  - En Vita3K las variables van con `--entorno NOMBRE=valor`.
 - Táctil, panel trasero, stick y giro: `--mando 600:toque:480:180:5,700:atras:4:0,800:giro:-1000:500:60 --mods 2,1` (giro, ayuda). `NL2_OPCIONES=1` anota dónde está la mira y las opciones en cada foto.
 - `EXE=ruta`: usar otra copia del programa mientras se compila.
 - `--diag`: prueba el dibujo por partes.

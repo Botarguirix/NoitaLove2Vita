@@ -30,6 +30,7 @@ El original se juega con teclado y ratón. Los controles de la Vita producen **l
 | △ | Movimiento especial hacia arriba. **Con Almond, recargar** (en el original hay que llevar la mira al borde de abajo, y también vale) |
 | L + R a la vez | Saltar el diálogo |
 | START | Pausa; en el tutorial, salir |
+| ○ mantenido + dirección, con Almond | Levantarlo y llevarlo por el aire mientras quede energía (en el original: botón derecho sobre él y arrastrar; con L también vale) |
 | ○ en pausa | Preguntar si guardar y salir. La mira empieza en «No»; otra vez ○ también es «No» |
 | SELECT | Opciones del port (MODS) |
 | **Tocar la pantalla** | La mira va ahí y golpea: tocar un enemigo es volar hacia él. Mantener carga; soltar lanza |

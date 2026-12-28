@@ -21,7 +21,7 @@ static void bloque(const uint8_t* b,uint8_t* o){ int a0=0,a1=255; for(int i=0;i<
     memcpy(o+8,&c0,2); memcpy(o+10,&c1,2); memcpy(o+12,&idx,4); }
 static void comprime(const uint8_t* s,int w,int h,int paso,int tw,int th,Bytes& o){ o.resize((size_t)tw*th); uint8_t* d=o.data(); for(int y=0;y<th;y+=4) for(int x=0;x<tw;x+=4,d+=16){ uint8_t b[64]; for(int j=0;j<4;j++) for(int i=0;i<4;i++){ int X=std::min(x+i,w-1),Y=std::min(y+j,h-1); memcpy(b+(j*4+i)*4,s+(size_t)Y*paso+X*4,4); } bloque(b,d); } }
 // ---- paquete en disco
-struct Ind { uint32_t off,tam; }; static std::vector<Ind> ind; static uint32_t finA=0; static bool dxt=false,sucio=false; static plat::Cerrojo mu,muA; static std::string rPaq,rInd; static std::atomic<int> hechas{0},leidas{0}; static const uint32_t MARCA=0x32494253 /* cambiarla al tocar vita_textos.cpp: rehace la cache */;
+struct Ind { uint32_t off,tam; }; static std::vector<Ind> ind; static uint32_t finA=0; static bool dxt=false,sucio=false; static plat::Cerrojo mu,muA; static std::string rPaq,rInd; static std::atomic<int> hechas{0},leidas{0}; static const uint32_t MARCA=0x33494253 /* cambiarla al tocar vita_textos.cpp: rehace la cache */;
 #ifdef __vita__
 static SceUID ar=-1; static bool aLee(uint32_t o,void* d,uint32_t n){ std::lock_guard<plat::Cerrojo> q(muA); return sceIoPread(ar,d,n,o)==(int)n; } static bool aEsc(uint32_t o,const void* d,uint32_t n){ std::lock_guard<plat::Cerrojo> q(muA); return sceIoPwrite(ar,d,n,o)==(int)n; }
 #else
