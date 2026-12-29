@@ -1,0 +1,18 @@
+Noitu Love 2: Devolution - PS Vita
+
+Necesitas
+- Tu copia de Steam del juego, version 1.3 (build 30041).
+- Una Vita con HENkaku/h-encore y libshacccg.suprx en ur0:data/.
+
+Pasos
+1. Ejecuta PREPARAR.bat (o arrastra encima la carpeta del juego). Comprueba tu copia y crea "salida".
+2. Copia salida\ux0\data\noitulove2 a ux0:data/noitulove2 en la consola.
+3. Instala NoituLove2Vita_v0.1.0.vpk con VitaShell.
+
+Imagenes propias (opcional): carpeta "imagenes" con icon0.png (128x128), pic0.png (960x544),
+bg.png (840x500) y startup.png (280x158), PNG de 256 colores. Pon el VPK publico junto a
+PREPARAR.bat: sale salida\NoituLove2Vita_personal.vpk.
+
+Controles: stick o cruceta mover, X saltar, stick derecho apuntar, R o cuadrado golpear,
+L escudo, circulo o triangulo especiales, START pausa, SELECT opciones (MODS). Tambien se
+apunta y golpea tocando la pantalla.

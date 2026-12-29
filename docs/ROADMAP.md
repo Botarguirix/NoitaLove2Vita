@@ -26,7 +26,7 @@ Leyenda: ✅ visto en la Vita · 🖥️ solo en PC o Vita3K · ⬜ pendiente ·
 | F7 | Consola real: instalar, medir y recorrer todos los niveles a 60 fps | ✅ en parte: instalado y medido en los seis niveles y el final; falta recorrerlos enteros |
 | F8 | Pantalla de carga con la versión y aviso si faltan los archivos (vistos en PC); 15 letras en MODS, también en los diálogos (PC y Vita3K); LiveArea ya estaba. Logros: el juego original no tiene, no se inventan | 🖥️ |
 | F9 | Experimento de pantalla completa 480×272 a ×2 | ⬜ |
-| F10 | Publicación: VPK público solo con el motor, programa para sacar el VPK personal desde la copia propia y README al día (guías comunes [35](https://github.com/Botarguirix/VitaComun4Claude/blob/main/conocimiento/35_HERRAMIENTA_DEL_VPK_PERSONAL.md) y [36](https://github.com/Botarguirix/VitaComun4Claude/blob/main/conocimiento/36_RELEASE_VPK_PUBLICO_HERRAMIENTA_Y_README.md)). Pide permiso aparte | ⬜ |
+| F10 | Release 0.1.0 (preliminar, repositorio privado): VPK sin datos del juego, herramienta que comprueba la copia y prepara los datos (y el VPK personal con imágenes propias; probada en PC, ese VPK no probado en Vita) y zip para otra Vita en `build/zip_vita` (no probado en una Vita limpia). Antes de hacerlo público: redactar de otra forma las frases cortas del juego que `vita_textos.cpp` usa para buscar y rotular | 🖥️ |
 
 ## Pantalla y letra (regla común 38, 28-12-2026)
 - La pantalla es fija: 4:3 a toda la altura, con píxeles parejos. Se quitaron de MODS «Pantalla» y «Píxeles».

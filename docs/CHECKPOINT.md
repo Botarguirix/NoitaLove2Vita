@@ -20,6 +20,6 @@
 ## Siguiente
 1. Que el usuario lo juegue y diga qué nota.
 2. Si molesta, aligerar las cuatro canciones que pasan de 1 ms.
-3. F10 del ROADMAP (pide permiso).
+3. Release: `python -I tools/publico/empaqueta.py X.Y.Z` y zip para otra Vita ([ROADMAP](ROADMAP.md), F10).
 
 Cómo probar: [TESTING](TESTING.md).
