@@ -61,6 +61,8 @@ Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimiento
 
 | 28-12-2026 | jugar `aed3cf247baf918b…`, pruebas `15beb29e241212e0…` | montón 15,8 de 96 MiB en el tutorial (Vita3K); total sin medir | sin medir | sin medir en consola | sin medir | — | — | 🖥️ pantalla de carga, pantalla fija y letras en MODS |
 
+| 28-12-2026 | jugar `aed3cf247baf918b…` (la misma de arriba) | 273 MiB reservados; montón 14,2 de 96 | 17,9 MiB en uso; **vitaGL y el sistema reservan los 112 enteros** | de 0,5 a 1,0 ms por bloque de música en la introducción (un pico de 20,7 al cargar la canción) | 16 / 12 / 10 / 20 % | 60 | 444/222 (los pone el juego) | ✅ Vita .73, solo la introducción |
+
 ## Fallos del juego original corregidos
 - **Nivel 6 con Almond:** al seguir desde el segundo punto de control, tras vencer al robot falta la regla que abre la pantalla (Xoda y Rilo la tienen) y la partida se queda encerrada. El port pone el mismo límite que usan ellos. Deducido de las reglas del juego; no se ha comparado con el original en marcha. `[arreglo]` en el registro.
 

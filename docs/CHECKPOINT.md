@@ -5,7 +5,7 @@
 - Pausa, guardar y salir, «Continue», muerte, Game Over (Continue, Save & Quit y Quit), Records y desbloqueo de Rilo y Almond.
 - Táctil, panel trasero, giro y ayudas de puntería, con entradas simuladas. Almond recarga con △.
 - Música original con DUMB. Nadie la ha escuchado aún.
-- Pantalla de carga con versión, aviso si faltan los archivos, pantalla fija y 15 letras en MODS (🖥️; no instalado en ninguna consola).
+- Pantalla de carga con versión, aviso si faltan los archivos, pantalla fija y 15 letras en MODS (🖥️). La versión de jugar está instalada en la .73, con los datos del juego; allí solo se ha visto la introducción.
 
 - **Consola .76:** instalado el VPK de pruebas (`NOIT00002`) y medido a 60 fps en los seis niveles y el final. Cifras en el ROADMAP.
 - Arreglado al probarla: ✕ con la flecha fuera del menú, lectura de L y R por las dos vías y música unas dos veces y media más ligera.
