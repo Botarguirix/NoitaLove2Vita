@@ -1,3 +1,4 @@
+#include <filesystem>
 #include <thread>
 #include <mutex>
 #include <chrono>
@@ -50,6 +51,7 @@ void duerme(int ms){ std::this_thread::sleep_for(std::chrono::milliseconds(ms));
 Cerrojo::Cerrojo(){ p=new std::mutex; } void Cerrojo::lock(){ ((std::mutex*)p)->lock(); } void Cerrojo::unlock(){ ((std::mutex*)p)->unlock(); }
 std::string guardado(const char* n){ return recurso(n); }
 std::string partida(const char* n){ if(const char* d=getenv("RM_PARTIDAS")) return std::string(d)+"/"+n; return guardado((std::string("partidas/")+n).c_str()); }
+std::vector<std::string> lista(const std::string& d){ std::vector<std::string> L; std::error_code ec; for(auto& e:std::filesystem::directory_iterator(d,ec)) if(e.is_regular_file(ec)) L.push_back(e.path().filename().string()); return L; }
 void carpeta(const std::string& r){ for(size_t i=1;i<=r.size();i++) if(i==r.size()||r[i]=='/'||r[i]=='\\') if(r[i-1]!=':'&&r[i-1]!='/') mkdir(r.substr(0,i).c_str()); }
 void ponTactil(int){}
 bool captura(const char* f){ std::vector<uint8_t> p(960*544*4),q(p.size()); glReadPixels(0,0,960,544,GL_RGBA,GL_UNSIGNED_BYTE,p.data());

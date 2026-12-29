@@ -16,6 +16,7 @@
   - `NL2_PON=paso,x,y` coloca al personaje; `NL2_TRAZA=desde-hasta` anota su posición en cada paso.
   - En Vita3K las variables van con `--entorno NOMBRE=valor`.
 - Táctil, panel trasero, stick y giro: `--mando 600:toque:480:180:5,700:atras:4:0,800:giro:-1000:500:60 --mods 2,1` (giro, ayuda). `NL2_OPCIONES=1` anota dónde está la mira y las opciones en cada foto.
+- `NL2_CARGA=foto.bmp` guarda la pantalla de carga (o la de error con `NL2_DATOS` mal) y `PR_TODO=1` mete el menú MODS en las fotos. La letra se elige con `font=N` en `partidas/mods.ini`.
 - `EXE=ruta`: usar otra copia del programa mientras se compila.
 - `--diag`: prueba el dibujo por partes.
 

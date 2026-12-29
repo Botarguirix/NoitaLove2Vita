@@ -24,9 +24,14 @@ Leyenda: ✅ visto en la Vita · 🖥️ solo en PC o Vita3K · ⬜ pendiente ·
 | F5 | Niveles 1 a 6 y final, con jefes, escenas, créditos, desbloqueos, Game Over, récords y guardado: recorridos en PC por el jugador automático (ver «Cómo se comprobó»). Falta que los juegue una persona | 🖥️ en parte |
 | F6 | **Juego al 100 % en Vita3K**, comparado con el original | ⬜ |
 | F7 | Consola real: instalar, medir y recorrer todos los niveles a 60 fps | ✅ en parte: instalado y medido en los seis niveles y el final; falta recorrerlos enteros |
-| F8 | Pantalla de carga, LiveArea, fuentes en MODS, logros locales | ⬜ |
+| F8 | Pantalla de carga con la versión y aviso si faltan los archivos (vistos en PC); 15 letras en MODS, también en los diálogos (PC y Vita3K); LiveArea ya estaba. Logros: el juego original no tiene, no se inventan | 🖥️ |
 | F9 | Experimento de pantalla completa 480×272 a ×2 | ⬜ |
 | F10 | Publicación: VPK público solo con el motor, programa para sacar el VPK personal desde la copia propia y README al día (guías comunes [35](https://github.com/Botarguirix/VitaComun4Claude/blob/main/conocimiento/35_HERRAMIENTA_DEL_VPK_PERSONAL.md) y [36](https://github.com/Botarguirix/VitaComun4Claude/blob/main/conocimiento/36_RELEASE_VPK_PUBLICO_HERRAMIENTA_Y_README.md)). Pide permiso aparte | ⬜ |
+
+## Pantalla y letra (regla común 38, 28-12-2026)
+- La pantalla es fija: 4:3 a toda la altura, con píxeles parejos. Se quitaron de MODS «Pantalla» y «Píxeles».
+- «Letra: Original» es lo de fábrica. Con otra, cada letra se pinta en el hueco de la original: se lee, pero menos nítida, porque el juego dibuja a 320×240.
+- Sin las cuatro letras del sistema de la Vita (su formato no lo lee el dibujo actual). Cada uno puede añadir `.ttf` en `ux0:data/noitulove2/fuentes/`.
 
 ## Personajes que hay que probar
 Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimientos propios. Xoda: juego entero 🖥️. Rilo y Almond: niveles 1, 2, 3, 5, 6 y final terminados por el jugador automático, con ayuda en los jefes 🖥️. El nivel 4 se juega siempre con Xoda.
@@ -53,6 +58,8 @@ Las reglas del nivel 1 distinguen a Xoda, Rilo y Almond, cada uno con movimiento
 | 28-12-2026 | jugar `edae4767c3e4c692…`, pruebas `986a1ae30437e176…` | montón 17,7 de 96 MiB como máximo en los niveles 1 a 6 y el final; total sin medir | sin medir (Vita3K da cifras falsas) | sin medir en consola | sin medir | 60 pasos/s en Vita3K con el PC cargado; no vale como velocidad | — | 🖥️ 40 s de cada nivel y del final en Vita3K sin fallos; juego entero en PC |
 | 28-12-2026 | jugar `b700d92ddea59587…`, pruebas `36b15ff7bf5457d3…` | montón 17,4 de 96 MiB en el nivel 6; total sin medir | sin medir | sin medir | sin medir | — | — | Arreglo de Almond en el nivel 6 y su nuevo mando para volar |
 | 28-12-2026 | jugar `0da7c65c11c58ea4…`, pruebas `18a09e35f79ff278…` | 273 MiB reservados en total; montón 17,7 de 96 | 21,9 MiB de texturas y dibujo dentro de los 96 de vitaGL. **vitaGL y el sistema reservan los 112 enteros** | de 0,4 a 1,0 ms por fotograma en los niveles (el nivel 1 y el 2, 0,8 y 0,6) | 28 / 7 / 1 / 15 % como máximo | 59,9 a 60. Lógica 1,7-3,6 ms y dibujo 0,6-1,4 ms de 16,7 | 444/222 (los pone el juego) | ✅ Vita .76, 7 tramos con jugador automático. Los únicos fotogramas largos: la carga del nivel y el cálculo de ruta del jugador automático |
+
+| 28-12-2026 | jugar `aed3cf247baf918b…`, pruebas `15beb29e241212e0…` | montón 15,8 de 96 MiB en el tutorial (Vita3K); total sin medir | sin medir | sin medir en consola | sin medir | — | — | 🖥️ pantalla de carga, pantalla fija y letras en MODS |
 
 ## Fallos del juego original corregidos
 - **Nivel 6 con Almond:** al seguir desde el segundo punto de control, tras vencer al robot falta la regla que abre la pantalla (Xoda y Rilo la tienen) y la partida se queda encerrada. El port pone el mismo límite que usan ellos. Deducido de las reglas del juego; no se ha comparado con el original en marcha. `[arreglo]` en el registro.
